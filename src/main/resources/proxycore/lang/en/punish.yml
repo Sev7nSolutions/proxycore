@@ -1,0 +1,19 @@
+# MineVelocity by sev7ndev — punishments
+# Time: 30s, 15m, 2h, 7d, 2w, 1mo, 1y or combined, e.g. 1d12h. No time = permanent.
+
+default-reason: "Breaking the rules"
+# true = announce punishments to every player, false = only to people with the permission below
+broadcast: false
+notify-permission: "proxycore.punish.notify"
+# Commands blocked for muted players
+mute-blocked-commands:
+  - msg
+  - tell
+  - w
+  - whisper
+  - m
+  - pm
+  - r
+  - reply
+  - me
+  - say

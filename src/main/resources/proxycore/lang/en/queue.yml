@@ -1,0 +1,34 @@
+# MineVelocity by sev7ndev — game modes and queues
+
+settings:
+  # Game mode the player goes to after logging in
+  default-category: lobby
+  # How often (ms) the queue lets players in
+  interval-ms: 1000
+  # How many players per tick can be sent from one queue
+  send-per-tick: 3
+  # How often (ms) to check whether servers are up
+  status-check-ms: 3000
+  # true = always go through the queue (even when it is empty)
+  always-queue: false
+  # After being kicked from a server: go back to limbo and rejoin the queue (fallback)
+  return-to-limbo-on-kick: true
+  no-servers-message-seconds: 5
+  # Priorities: proxycore.queue.priority.<number> (higher = sooner), proxycore.queue.bypass = instantly
+  priority-permission-prefix: "proxycore.queue.priority."
+  priority-levels: [100, 50, 25, 10, 5, 1]
+
+# Strategies: LEAST_PLAYERS, MOST_PLAYERS, RANDOM, FIRST_AVAILABLE
+categories:
+  lobby:
+    display-name: "<gradient:#7CFF6B:#2ECC71>LOBBY</gradient>"
+    enabled: true
+    strategy: LEAST_PLAYERS
+    permission: ""
+    fallback: ""
+    aliases:
+      - lobby
+      - hub
+    nodes:
+      lobby1:
+        max-players: 150

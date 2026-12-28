@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MineVelocity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f4; --bg-sq:#efefef;
+  --white:#fff; --ink:#333; --ink2:#555; --gray:#7b7b7b; --line:#3a3a3a; --soft:#e4e4e4;
+  --green:#2fd25a; --green-d:#22a845; --blue:#3f86f5; --blue-d:#2c66c4; --orange:#f5a013; --orange-d:#c87f05;
+  --red:#ef4b4b; --red-d:#b93131;
+  /* Silkscreen nie ma Ł i Ę — te znaki bierze z Pixelify Sans */
+  --pixel:"Silkscreen", "Pixelify Sans", monospace;
+  --sans:"Rubik", system-ui, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:15px/1.55 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;
+  background-color:var(--bg);
+  background-image:linear-gradient(45deg,var(--bg-sq) 25%,transparent 25%,transparent 75%,var(--bg-sq) 75%),linear-gradient(45deg,var(--bg-sq) 25%,transparent 25%,transparent 75%,var(--bg-sq) 75%);
+  background-size:160px 160px;background-position:0 0,80px 80px;border-top:6px solid var(--orange)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue-d)}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* ---------- typografia pikselowa ---------- */
+.px{font-family:var(--pixel);font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.05}
+.px-shadow{color:#fff;text-shadow:4px 4px 0 rgba(0,0,0,.28)}
+.px-dark{color:var(--ink);text-shadow:3px 3px 0 rgba(0,0,0,.12)}
+
+/* ---------- przyciski ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:10px 18px;cursor:pointer;white-space:nowrap;
+  font:700 13.5px/1.1 var(--sans);text-transform:uppercase;letter-spacing:.02em;
+  background:var(--white);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);
+  margin-bottom:4px;transition:transform .06s, box-shadow .06s;text-decoration:none}
+.btn:hover{background:#fafafa}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn .ar{display:inline-block;width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.btn.orange{background:var(--orange);color:#fff;border-color:var(--orange-d);box-shadow:0 4px 0 var(--orange-d)}
+.btn.orange:hover{background:#f7ab2c}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green-d);box-shadow:0 4px 0 var(--green-d)}
+.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue-d);box-shadow:0 4px 0 var(--blue-d)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red-d);box-shadow:0 4px 0 var(--red-d)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--gray);margin-bottom:0}
+.btn.ghost:hover{color:var(--ink)}
+.btn.sm{padding:6px 11px;font-size:12px;box-shadow:0 3px 0 var(--line);margin-bottom:3px}
+.btn.sm.orange{box-shadow:0 3px 0 var(--orange-d)}.btn.sm.red{box-shadow:0 3px 0 var(--red-d)}.btn.sm.blue{box-shadow:0 3px 0 var(--blue-d)}.btn.sm.green{box-shadow:0 3px 0 var(--green-d)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* ---------- kafle w szachownicę ---------- */
+.tile{position:relative;overflow:hidden;border:2px solid var(--line);color:#fff;padding:26px 28px;
+  background-image:linear-gradient(45deg,rgba(255,255,255,.08) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.08) 75%),linear-gradient(45deg,rgba(255,255,255,.08) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.08) 75%);
+  background-size:56px 56px;background-position:0 0,28px 28px}
+.tile.green{background-color:var(--green)}
+.tile.blue{background-color:var(--blue)}
+.tile.orange{background-color:var(--orange)}
+.tile.red{background-color:var(--red)}
+.tile .big{font:700 64px/1 var(--pixel);text-shadow:5px 5px 0 rgba(0,0,0,.25);letter-spacing:.02em}
+.tile h3{margin:0 0 6px;font:700 30px/1.1 var(--pixel);text-transform:uppercase;text-shadow:4px 4px 0 rgba(0,0,0,.25);letter-spacing:.03em}
+.tile p{margin:6px 0 18px;font-weight:500;color:rgba(255,255,255,.92);max-width:46ch}
+.tile .deco{position:absolute;right:-10px;bottom:-10px;width:150px;height:150px;opacity:.22;pointer-events:none}
+
+/* ---------- białe panele ---------- */
+.panel{background:var(--white);border:2px solid var(--line);margin-bottom:24px}
+.panel > header{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:2px solid var(--soft);flex-wrap:wrap}
+.panel > header h2{margin:0;font:700 17px/1.1 var(--pixel);text-transform:uppercase;letter-spacing:.04em}
+.panel > header p{margin:0;color:var(--gray);font-size:14px;flex-basis:100%}
+.panel .inner{padding:20px 22px 22px}
+.panel.strip-green > header{border-left:10px solid var(--green)}
+.panel.strip-blue > header{border-left:10px solid var(--blue)}
+.panel.strip-orange > header{border-left:10px solid var(--orange)}
+.panel.strip-red > header{border-left:10px solid var(--red)}
+
+/* nagłówek sekcji jak "TOP UP YOUR WALLET" z liniami */
+.section-title{display:flex;align-items:center;gap:22px;margin:34px 0 22px}
+.section-title:before,.section-title:after{content:"";flex:1;height:2px;background:var(--line)}
+.section-title span{font:700 28px/1 var(--pixel);text-transform:uppercase;letter-spacing:.05em;color:var(--ink);text-shadow:3px 3px 0 rgba(0,0,0,.12);text-align:center}
+.page-sub{text-align:center;color:var(--gray);margin:-12px 0 26px;font-weight:500}
+.caret{width:0;height:0;margin:0 auto;border-left:14px solid transparent;border-right:14px solid transparent;border-top:12px solid var(--ink)}
+
+/* ---------- pola ---------- */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field > label{font:700 12.5px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.03em;color:var(--ink2)}
+.field .help{font-size:13px;color:var(--gray)}
+input[type=text],input[type=number],input[type=password],select,textarea{
+  width:100%;padding:10px 12px;outline:none;background:#fff;border:2px solid #cfcfcf;border-radius:0;transition:border-color .1s}
+input:hover,select:hover,textarea:hover{border-color:#a9a9a9}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+textarea{min-height:120px;resize:vertical;font:13.5px/1.55 var(--mono)}
+.code{font-family:var(--mono);font-size:13.5px}
+
+.toggle{display:inline-flex;align-items:center;gap:12px;cursor:pointer;user-select:none;padding:4px 0;font-weight:500;white-space:normal}
+.toggle input{position:absolute;opacity:0;pointer-events:none}
+/* tor: wklęsły, szary; suwak: mniejszy kwadrat z uchwytem, odsunięty od krawędzi */
+.toggle .sw{width:56px;height:30px;flex:none;position:relative;background:#dcdcdc;border:2px solid var(--line);
+  box-shadow:inset 0 3px 0 rgba(0,0,0,.12);transition:background .12s}
+.toggle .sw:after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;
+  background:#fff linear-gradient(90deg,transparent 6px,#9a9a9a 6px,#9a9a9a 8px,transparent 8px,transparent 10px,#9a9a9a 10px,#9a9a9a 12px,transparent 12px) center/18px 8px no-repeat;
+  box-shadow:0 0 0 2px var(--line), inset 0 -3px 0 rgba(0,0,0,.18);transition:left .12s}
+.toggle:hover .sw{background:#d0d0d0}
+.toggle input:checked + .sw{background:var(--green)}
+.toggle:hover input:checked + .sw{background:#29c552}
+.toggle input:checked + .sw:after{left:30px}
+.toggle input:focus-visible + .sw{outline:3px solid var(--orange);outline-offset:3px}
+
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:6px;min-height:46px;align-items:center;background:#fff;border:2px solid #cfcfcf}
+.tag{display:inline-flex;align-items:center;gap:4px;background:#f1f1f1;border:2px solid var(--line);padding:2px 4px 2px 9px;font-weight:500;font-size:13.5px}
+.tag .n{color:var(--orange-d);font-weight:700;font-size:12px}
+.tag button{background:none;border:0;color:var(--gray);cursor:pointer;padding:0 4px;font-size:16px;line-height:1;font-weight:700}
+.tag button:hover{color:var(--red)}
+.tags input,.tags select{border:0!important;background:transparent!important;flex:1;min-width:130px;padding:5px!important}
+
+.state{display:inline-flex;align-items:center;gap:7px;font:700 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.03em;color:var(--gray)}
+.state:before{content:"";width:10px;height:10px;background:#bdbdbd;border:2px solid rgba(0,0,0,.25)}
+.state.on{color:var(--green-d)}.state.on:before{background:var(--green)}
+.state.off{color:var(--red-d)}.state.off:before{background:var(--red)}
+.badge{display:inline-block;font:700 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.03em;padding:5px 8px;border:2px solid var(--line);background:#fff}
+.badge.orange{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.badge.green{background:var(--green);border-color:var(--green-d);color:#fff}
+.badge.red{background:var(--red);border-color:var(--red-d);color:#fff}
+.badge.blue{background:var(--blue);border-color:var(--blue-d);color:#fff}
+/* białe plakietki na kolorowych kaflach nie mogą dziedziczyć białego tekstu kafla */
+.tile .badge:not(.orange):not(.green):not(.red):not(.blue){color:var(--ink)}
+
+.grid{display:grid;gap:16px 20px}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.grow{flex:1}
+.gap{height:16px}
+.muted{color:var(--gray)}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font:700 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--gray);padding:10px 12px;border-bottom:2px solid var(--line)}
+td{padding:11px 12px;border-bottom:2px solid #efefef;vertical-align:middle}
+tbody tr:hover td{background:#fafafa}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.empty{color:var(--gray);padding:26px 4px;text-align:center;font-weight:500}
+a.nick{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:2px solid var(--orange)}
+a.nick:hover{color:var(--orange-d)}
+
+/* ---------- profil gracza ---------- */
+.head8{display:grid;grid-template-columns:repeat(8,1fr);width:136px;height:136px;flex:none;border:3px solid var(--line);box-shadow:6px 6px 0 rgba(0,0,0,.25);background:#000}
+.head8 i{display:block}
+.profile-top{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.profile-top .who{min-width:0;flex:1}
+.profile-top .pname{font:700 40px/1 var(--pixel);text-shadow:4px 4px 0 rgba(0,0,0,.25);letter-spacing:.03em;word-break:break-all}
+.profile-top .badges{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:2px solid var(--line);background:#fff;margin-bottom:24px}
+.stats > div{padding:14px 16px;border-right:2px solid #efefef;border-bottom:2px solid #efefef}
+.stats .k{font:700 11.5px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--gray)}
+.stats .v{font-weight:700;font-size:17px;margin-top:4px}
+.countdown{font:700 34px/1 var(--pixel);letter-spacing:.03em;text-shadow:4px 4px 0 rgba(0,0,0,.25)}
+@media (max-width: 960px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .profile-top .pname{font-size:28px} }
+
+/* ---------- header ---------- */
+.wrap{max-width:1300px;margin:0 auto;padding:0 28px}
+.site-head{display:flex;align-items:center;gap:26px;padding:26px 0 18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+.logo .mark{height:56px;width:auto;flex:none}
+.logo b{display:block;font:700 24px/1 var(--pixel);letter-spacing:.04em}
+.logo small{display:flex;align-items:center;gap:6px;font:700 11.5px/1 var(--sans);text-transform:uppercase;color:var(--gray);margin-top:7px}
+.logo small i{width:10px;height:10px;background:var(--green);border:2px solid rgba(0,0,0,.25)}
+.site-head .tools{margin-left:auto;display:flex;gap:12px;align-items:center}
+nav.tabs{display:flex;gap:4px 26px;flex-wrap:wrap;padding:6px 0 0;border-bottom:2px solid #e2e2e2}
+nav.tabs a{font:700 13.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.02em;color:var(--gray);text-decoration:none;padding:12px 0 12px;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a.active{color:var(--ink);border-bottom-color:var(--orange)}
+main{padding-bottom:110px}
+
+/* ---------- pulpit ---------- */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin-top:30px}
+.hero .left{display:grid;gap:24px}
+.hero .tile{min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.hero .right.tile{justify-content:center}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-weight:500;color:rgba(255,255,255,.95);margin:6px 0 20px}
+.kv span:nth-child(odd){color:rgba(255,255,255,.78)}
+.kv span:nth-child(even){font-weight:700}
+.cap{height:12px;background:#ececec;border:2px solid var(--line);min-width:90px;position:relative}
+.cap i{position:absolute;inset:0 auto 0 0;background:var(--green)}
+.cap.none i{background:var(--red)}
+
+/* ---------- podgląd MC ---------- */
+.mc{background:#2b2b2b;border:2px solid var(--line);padding:9px 12px;font:14px/1.45 var(--mono);color:#aaa;min-height:40px;white-space:pre-wrap;word-break:break-word;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.mc .obf{filter:blur(2px)}
+.entry{display:flex;gap:10px;background:#1e1e1e;border:2px solid var(--line);padding:7px;max-width:660px;font:14px/1.4 var(--mono)}
+.entry .ico{width:64px;height:64px;flex:none}
+.entry .meta{flex:1;min-width:0}
+.entry .name{display:flex;justify-content:space-between;color:#fff;gap:8px}
+.entry .name span:last-child{color:#aaa}
+.entry .desc{color:#aaa;white-space:pre-wrap;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+
+/* ---------- tryby ---------- */
+.mode-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 22px;color:#fff}
+.mode-head .id{font:700 26px/1 var(--pixel);text-transform:uppercase;text-shadow:3px 3px 0 rgba(0,0,0,.25);letter-spacing:.04em}
+.mode-head .display{background:rgba(0,0,0,.55);padding:3px 9px;font:14px var(--mono);border:2px solid rgba(0,0,0,.35)}
+.mode-head .state, .mode-head .state.on, .mode-head .state.off{color:#fff}
+.mode{border:2px solid var(--line);background:#fff;margin-bottom:26px}
+.mode .tile{border:0;border-bottom:2px solid var(--line);padding:0}
+.nodes{margin-top:18px;border:2px solid #e6e6e6}
+.node{display:grid;grid-template-columns:1fr 170px auto;gap:14px;align-items:center;padding:12px 14px;border-bottom:2px solid #efefef}
+.node:last-child{border-bottom:0}
+.node .addr{font:13px var(--mono);color:var(--gray)}
+
+/* ---------- logowanie ---------- */
+#login{min-height:calc(100vh - 6px);display:grid;place-items:center;padding:16px}
+.login{width:100%;max-width:440px;border:2px solid var(--line);background:#fff}
+.login .tile{border:0;border-bottom:2px solid var(--line);padding:30px 28px}
+.login .tile h1{margin:0;font:700 34px/1 var(--pixel);text-shadow:4px 4px 0 rgba(0,0,0,.25);letter-spacing:.04em}
+.login .tile p{margin:10px 0 0}
+.login .inner{padding:24px 28px 28px}
+.login code{font-family:var(--mono);background:#f1f1f1;border:1px solid #ddd;padding:1px 5px}
+.err{color:var(--red-d);min-height:22px;margin-top:8px;font-weight:500}
+
+/* ---------- reszta ---------- */
+.savebar{position:sticky;bottom:20px;display:flex;justify-content:flex-end;margin-top:6px;pointer-events:none}
+.savebar .btn{pointer-events:auto}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:60}
+.toast{background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-left:10px solid var(--green);padding:11px 16px;max-width:380px;font-weight:500}
+.toast.bad{border-left-color:var(--red)}
+#modal{position:fixed;inset:0;background:rgba(30,30,30,.55);display:grid;place-items:center;padding:16px;z-index:50}
+#modal .panel{width:100%;max-width:460px;margin:0;box-shadow:0 6px 0 var(--line)}
+#modal .inner{display:grid;gap:16px}
+.filetabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filetabs .btn[aria-current]{background:var(--orange);color:#fff;border-color:var(--orange-d);box-shadow:0 3px 0 var(--orange-d)}
+
+@media (max-width: 960px){
+  .hero{grid-template-columns:1fr}
+  .c2,.c3{grid-template-columns:1fr}
+  .wrap{padding:0 16px}
+  nav.tabs{flex-wrap:nowrap;overflow-x:auto;gap:22px}
+  .section-title span{font-size:21px}
+  .tile .big{font-size:48px}
+  .tile h3{font-size:24px}
+  .node{grid-template-columns:1fr 120px}
+  .node .act{grid-column:1/-1}
+  .site-head .tools{margin-left:0}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<!-- ikona: pikselowy blok trawy (rysowana w SVG, używana w logo i kaflach) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="block" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect width="16" height="16" fill="#8b5a2b"/>
+      <rect y="0" width="16" height="5" fill="#3fbf3f"/>
+      <rect x="0" y="5" width="2" height="2" fill="#3fbf3f"/><rect x="5" y="5" width="3" height="1" fill="#3fbf3f"/><rect x="11" y="5" width="2" height="3" fill="#3fbf3f"/><rect x="14" y="5" width="2" height="1" fill="#3fbf3f"/>
+      <rect x="2" y="9" width="2" height="2" fill="#6e4520"/><rect x="8" y="8" width="2" height="2" fill="#a06a35"/><rect x="5" y="12" width="2" height="2" fill="#6e4520"/><rect x="12" y="11" width="2" height="2" fill="#a06a35"/>
+      <rect x="1" y="1" width="2" height="1" fill="#5fd65f"/><rect x="7" y="2" width="3" height="1" fill="#5fd65f"/><rect x="12" y="1" width="2" height="1" fill="#2e9a2e"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="login" class="hidden">
+  <form class="login" id="loginForm" autocomplete="off">
+    <div class="tile green">
+      <h1>MINEVELOCITY</h1>
+      <p>Proxy management panel</p>
+    </div>
+    <div class="inner">
+      <p class="muted" style="margin-top:0">You’ll find the password in the proxy console — it changes on every restart. A new one right away: type in the console <code>minevelocity resetpassword</code>.</p>
+      <div class="field"><label for="pw">Password</label><input type="password" id="pw" autofocus></div>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="btn orange" style="width:100%">Sign in</button>
+    </div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <div class="wrap">
+    <header class="site-head">
+      <a class="logo" href="#dash">
+        <img class="mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKkAAABwCAMAAABSOqD6AAADAFBMVEX///8AAgAAkwAABgABAQEAAQABBABMaXEAAAD///8AlQEAAwAAjgABDQAACQEBCwEAEwEBBgEAkQAAEAAAdwABdQAAeQDC4L0ADAAAlgEAmgEBFgEAjwEBOAMAhgEJEQkBiQACKAIBGQABHwECfQIBcgEBgAEBgwAGHw4AHQD///683rcBPAIBSgEARQEBfgEBVAECEAIAiwABTwEBiAIBoRkBbgEBIwG527UFGwsA0HkBMAEBZAEBpyoCWwMAVwEBLAIBNAEAmAEAkQAACAEBYAIApB4BhAEBnxIBQAG/37kBaQEBkgC22bEAjQD8//0IEQnd89kAoyQAnAsDhysCx2kBdwLW7dIBqTDN6cnZ8NXr9+oKDAnF4cEEGwcCrjoFBgUDEQQSFBHg9d0BpiTS6c4nVUMDMwsCDgNZWlju+vAAzHEDmxMFRwWr0qcIIgn6+/oDhCT2/vgGGQYJFQsLHhAAnAUEFAWx1a6kzqAxNC8IFQkFmykCtUgEEgUBlwsBjQQGnzYDhAUDkgkDHAMBCgEjJSLK5cYBCQES2Y0BewACDwIDFAUBCQEDcRIDDAMIlhQFVwkEEgUDDQTm8+TC4r8EGAX09vMDw14EkBABfSgDDgQcHRsDEQQCgDAGqEgIOgkACgEACgBeZVubnZqOxJIEEQQEEQUGaBcCCwEDeResrKwFulgHbgYJTgoGEQcBCQABCgEBCQHf398FkS8qLSgDmSBWoF4DeQUIdgkEEQdtbm3c6tlDREMIq1AAaC0FaQsDdB0BgD/HyMjA2rt6g3mowqWevJuJoYYGYwcDiwoKWBsMLg8IRg7r6+xSVFHC8NE6OTlvgW3O38u4uLc1jEICZA0ADQANYyYHoj4GgB4JhjJLS0sgoSgAjQByyn+Jioqf4rI6SDgEkBsAEAIPOxjT09K00bAChhAFShs/sktfqWYBiEEUhzna9+YT1YhjeF8FgAoFcioQdicHkkEwqDlOuFmz5ryO2J1bwWszy4SOsY2xxKw2aDpnqW4YUyUY9BiZAAABAHRSTlP+/v39/f39AP7+/fz+/f39/f3+/f39/f78/f39/f3+Af79/f3+/f7+Mv3+/f39/f7+/f7+/v3+/f02/f7+/v7+/v39/fT9/f39/v79/f7+/gb9/v3+/f39/v79/v7+R/7+r/7+/f79/rf+/v39/v3+/v3+/RYp/YT+/f4O/f1//v39/v39+/7+7P39iXbi/b79/l+T/v49/v39/dD+ov39/tv2/v79VGr9yP7+/f39HfHn0v79/f39/v79/v7+/f39/f3+/f7+/v7+/f79/f7+/v3+/f7+/fj9/f7+/v38/f79/v7Y/f7+/f39/f39/v39/f39/f39/f39/f39/v3+92GSkwAAAAlwSFlzAAAD6AAAA+gBtXtSawAAGgVJREFUeNrNnAtAk+e5xx18+T4hze2EIJhwyRUCSUhIIHDAkEBDDOCg0OFdwcrROlAnaK2sQLmoJ9UKSrVW7bzVS1us9mKV6pluWqvV9bK2utnStbVru5311Lbb2c62s/M87/cFkoCISjn7S67cfjzv+1ze530/xzFjrOd2rL378N1Eh8mN/OPeIU92D7xkv2R9UwJ847gxBs0+4nriR/f+aED39usq/IN70MB75EtOqzaOPWn2WlNb7fxyVvPnT0Kx99MGNGnaJFblhYWF5eWFLY61z401KYAqIj3euMEygOCOexH0qTpPumthwtiSJh8BUJ2rXSUXo+TkhvcWMfuGRWyx4PPe3l65uNfCSuW2VYrnjCnp8vVeRUGrSyWWCkQi+BDFxAhAMTGifsWQ91kJWYmk9mPxh3Y1DiJtSE5OzsYPuMOn2ewrTgNPsrm3s/FZdjb3umw4r99laCmId8ktApFQQoeHhwslQqFEIsEb3AvJS3g7XAL3Ehq+hOZL+BKhSOxN0tibQkgTmnZbYoaQxdLBPoBiLOQZ3nGf7cB3Yzo6LDHXsm8I2rAtp0Vhi5OLRUI+DeLx4IFPwY3Poyg+n7wJ71LkE/CExk/x+eGAmqvLPRJC2tT7s/8Y0E8C9SvUww/DR4B+HKSjn3gP77sBaONBp6fPZhBLRRKaXn1/iP5taAmBFMwttuZ6nw8m3X/5Z88+xGpugAICCIkqGF4w1MwvJMrImAzKgIfIgrzL6xKGAi1baL/eZzPJBUIY0Hm/jQhS6Uf/Bfr3UD3+OjGtROhyOyxzgkiX7/762Yd+8iKroPD7a6KnUafh9mi/Th04hXoPdf54WFhYsXjHEJM1YZO80uYxqSzCcJqueiclmPTNH4B+CPrXAD2e0SOkKSRV5+U6dyQEkSZbvgULXlIq7Wq1Gm/B0hOp9f5nRO3sgwqlzmsp+L5MtaFhEOl+i1ujscotHRKakuwdCjSE9PHyfJs8HOcpLbC6TesbgqNUQvUCGN977YiiUtWr5Cr5kBIHiQ2GUqlFLNebktJbdMpry0NAN1+2+nRulSUGnemVENAvf+An7ef84dzm/JI4mgegPNqVB2MfmqMajhyAadilbheLBVKpoF8xAmnMwPMYjHkDcc8f+CDySVVOrS3RY1ibHByf1ht0acV6sCiY6P2lERGBrIv+5/HHQ4w6Nz8yP7aLIhGBpzc77JsG5/2N8k8K5x91tosFQiEb57hQ53/mD3/9r+GT4TQriVBgEesdNltr3LbAuVp2UHlMo7VbOjASrdoCnCnBoI8HGfWh2tjY/NhjAgojFi01Ogy7GgeTJmzYWV6YcUAPpBIJBF64G6Sh3gNREKshTEv1dRqNrP2BgB+6qb5Hc8yFQ8+nV78QZNCIZQj6uH/8gfPZjMhYIL2gpsGiPJ7E4LDuJkE6NEctP3wgY3KGQS4GUohls1jNA21HrV79EmjVqrfeeuvkyZPvv/8G6P49e/a88spqjNaACvmgLtrn6JgT4E3ndT5vrwiD46D49BesoubOxbj47LPAXBiGoLGRBpINeJTS7FCtY4YiZZr0n1RUfK4GUvzBLyxdurS0NAUUMbxKT5zdzhpcIlC5fdGGa41+b9p9KNpnFaNF+bPeCfmuD0sALJIIH+b7n3dJKOJOcqsjZ0PZ0KRl2+oqVqzoUgnwJ9P334zQr5RlJ2rOzsMR43eI1NpomXpTgt+bfD63nIAOik8ftXGI+BAbO785rARCcmSkTIg5lc8XGh11WJsOScpk73504sQ2p1gERuXxn4kYqWZOrTmzZxaydggMlcfcHSSvlm1wynw9egLKfyXY6yPebPZjEtDC2pICVEmrnCKktMucJ/an5yGqvkfsbRPztcSoPGr7L0ZKmjKjpqbmb71oOqGlKyrKC9EaclN7ZrRWaUFQ6o3g+JTy5QdhkQGgkzMKFAokbVFSPOJOdi5A3Yi0cVdXfmybl8xUiNMjNuqimunTp7/N1hSqU1E9yh0JzMYOd5QsziJCi5L4FOj2fwwLJK0oVKCA1EuxpGKjw7WtcRhSZo74emRkkprMVKrq5yNGvWf69DVrVvGJVZ1amduycfNua6XMFCPEn7T9hdIQt48MUGz+/BZFX1+fokDhkHCTtC6vbu1AtiOkDctZkbp48+Y523IKwiIdYgEYlaJWLR0p6bIaIP3bLIIaU5fZY1x7JE4rM1s6iNuH/sV/Dgsind+W3kdIewQ02pQKjzObLQE1JJAmPLL78mXM3r3s0gbuVdqwsHSnBcef4v9m5E4FpGvOYnjj86XuzGKl3Z15XkWcqSrENUv/uy2MiCMtbOtrIaTXxeCUMPbhSqujfRMTRLrZ8u2zrEhZWn6080Krp6WgoFgsDEejznphxE5VA6RrVlHEqmp3rtvhdrd34CvqN8FDHzGjsyCQdHJnYjqxaaKdwnxPUXJrXs7BsiDShIVfPAR1MVTDFSvyYyML+hI9uiitD1zQiy4L3/f+SINqxJY1s2fPfpWMP18Y53Y4HE4Mdnx6Twjooj8WlISF9bNW1NoSATW9L91As5NUZDKb1gaVZOPApL+aNh/r9oqKifmxYYQ0WqtNbFFoVKJwGrPayIPqfUA6+20cPX5VTJ05z0WGnndyWciM/pMiLJLFxFtsRmKiDUkTD4XzSBoVGszWy3OYYNLqLx4qJyuMihV+0qS0Sm10X3qiVSoka7Dt3TNndnd333ffPSdOdC8CzSSvu7sXhZIunT57woQJxP/5fLExjoDSL4UE5ZQPFYEWjcywxXvi48GspzA34Z/phHTfFByRxiV3fDsJOIF0xURIwQUKJNX5tJm69EQPhGwkpVa9eiY1a8rKlSsXL55yH+oe1IwZM5aFpv+ZQFrEjT9fTUCp7S+EJtGBoUfSyS0eEJAetwAo1npqa56yOmQ9Nm7HgofQomjS/Px8JE2PJ6SZrYm2XHAq/F563mupU6Yg6OLFs+/hSAF06j2hIax0Kth0wts0TnAWl5r185D65s3OAVAY/skXkghpvEZNEVKe1GgeqHD6Sa8dOPpJZ+cnW7d+/nmrLu1YpUybWZzrdjvM1tzEeI9LgEaFv5K/5zNi0sUPLq4JIJ3aPSioTigqgvGnOVKaqnqmNBh05gdhAYqsaEtKQtT4VhcHKvSavYdDFzjMuCZBLpA58vKsVqPJa3C5cpxkxaeXqyrjW7VykYSQQrH+KjHpgw+uvIeQEtCpU5cNylRFRUWp52ZR7OICwnFKsN8v+50CAlS/VZubdUkENb6OZklpl9VoGdw2GFe2sP2iEtjsuBaF3paeW4XCYi+uVVdpVgvJwouiJPNeW4mgDz5YhKQzONJ7SkOD6i+LUlNTv6IRFX5z6Pqu9C9scuemamytJ4nI0xVOQCme0mjVPzI4x49jyvY/gnoA1NS0sB0maHEuGtloyDEVZxbnOYUsKd1u+WolIX1weoBNp84MRV1UlJWaOmUV6xzvh0zk0j+3cKQk8kdmJOlY0h4B+cMoWl9nVm4oG4o0eBV5pM6PajW5nDnWzFyrQRCOs45SuvQfnyOki2f0k9ZMHeT/EVOzQOdmQcygVv0iNIlu7SsoYIsmMGpJbWtamg5V2U44+ZTUZHStb2BuSsrsi3ETVLfbbPS6nEqz1mG1i2gcS+Ehk/ria2jVp6YAKFSjNb8kWjrIqRD1K/iW7aGJ+MvOAgVLSoa/9oKOBdUoaTL0EPKN3sNDtuEGVX079DIZkjociKpU9shyTVISAOglZqtzyT++Of316dMHdi5ZsqR+lrBKUiWRnA2dqd0YfBe/VDUvtH5a9EcFJzJRm7f60libGngsaLjLaLVsZG5CmoBiGre1L8hRouxq6MlKXRBbnSIh/hzJFYc1R7/zwGnoR3UZXEq1iJRn1KyQBWdKxC+nrJwy5dys0Cxc+icI1woFN1NLYrdqfD5Capaw3hSuNBpVjyQMT5qw/+DzqG3rJVJoMbVDT8cCoALL+bS0YrEIAiNFX/zmwIHXv7h0GmU1mQxOmnWbt0LHf0sWooZaNOUphYKr7ZA0rBM4fRqNTpcrInGUR+lNRvuGG3SL+0nXiX/6M07/ibr65BNPPP2otjg3EwdHGo6kkr++/O4fnoRPgN6zms1mO01+ATWohD0BaWJq6WBvAsh+0lqNT+NLA9JKuT83eY2uXQ3M8KRlh5+EPim0CSbNh/pvxQqsANJtWFVlRns8MpUIpipFn5z613ffvfokgc0DUqOQ/RWDStjSMyvXhEavGZ0Kv00xSNW2+nyAqtH47P7cFGc0HE5mbkZ65Ou58+eToqoC69SwsAJFIpBqsADw6IhTUbyqd2akvvyHPyDrkwfM5ry8nHB23E6GYs08EzojFn2AtiSTFC1accEXHQ2cGp+Bz4LSOSbTDbwpaPQfuOgnxfIPSEuAFGqVqMxiGZjWDk1vMOpbM2tqHnyXsD4BGdhslnIzbO+g+m+QNynQm/yOD24PoNGaNN8hLony7KY6+aaEm5M2HH5yUuFAoRoJpH02rqpKStKZpUIJprpnZk6d/thTRP/7LujvNEs672ZLmA9bFAERqrkzOpoldZAJBLAq8KaFw+y9DESpTQvmlgeW1FhT24A0KjNX60nSKAXQ++PxX1oKqLCwg48JL6M+Zd2fer90WNCPWljSPpa01lcZTVh7xCQ3URR4U876BmYkpMsvX50EqH7SSCBFl/JFg/9rPLpcMWkvVO0t3QKo05H2KQD9/cu97NgNv4R5s5MzKXgTkFZoolnS40swJOOa2WWKuzubGREps2PBryaRbZujRzu3br1wobX1uubYcW3PKXeXozVJ52J7aqu3RCxjUac/9r+/B/0dSMcD6rwb94VKZ7Le5Cet0EWzOuaiWZPSTq93GG8KIV1+pNcCG5a4XSkS4j++sKoK+yGw59bl0RXLsVPBo3+TErF0JmrRotk4Xc+tHj8eScfff+OWxe/6nQnGXtHcGhXFktZxqYNvN5jEw3hTaN5vnBOozZs34zYjbj0uf0B/XZcEnSoknbelv+JcOhsq0dTXvkdQb7yELf2wD0n9sM0XKivZsQdvYmtnucGrHs6bbtRBa6r2ayFqw4YNB4XGeI+sXUQ2Ds8O1MbdRalFRbM/Hs/6/w36gqUftWC7CUcevSlsqzaKBS1mF3g8nsDlVe5qYG6VtPGg8qf9unLlwHvQXzBb81o9SVYx1v9UwIRctgbWTBNencWSUkP2BUvfbBsYelg918pkrE1l7VwgDXcZXDfOTTcm3b/kJ7DXiDl1cm1zc1tbC+bUnmJtfJLPLsWZGgg08zFc4H3F/cqqd4Yg/fIDUuL7S73aaCSFeVqZQ3OgSkNcxz7m1kk3tj9cmFHLNlQw/GOjIhoqVo3N45CSRmVAli+tQdKs7ePZqQqBYbA3FQSqVkdAgbQOyjNSlerjDOIHmNsgLbv2+iSw54qJGFRx+U/CP9RUNk+aku2p7gkwKi7vJ3BOBeu7QWP/l5Iw6IlHkvVdCaxGtCxplIMrSXnyOIOquux2SJmNlhexnUZISxQKaKXo0qK1ubm+eI8bu/8UVfXbkE7EhFUsKC+0L1z6Z2w++lsmJc1bo6KAFECLpWy6p6Qug/1gI3NbpGUHv5jEkWJF1ZeI2b+yOLfYRjoVOFPfGKiOtxDSc1Wc/4f0hd/sZBFZ0thOYCQW1daza2yeMMfgPPIcc3ukzBzL1UK/UcOgTrHhTNXmumXxnmIVaVQPmC6l9ARBfWM8V1QFFdXdH0RGDrRLYmujZFFk7GVOkkPRm+Jyds9hbpc0ofrilSuvow6BLl2q24laoHQea/V42W2Qk/6YmpKyDLt7Ez6bx1Uqge4G3hRAGlt7TAYCi0aZKH+l54rr2M/cNinz3ML163ddu3Zt2zZYVx08eHDDBswA1bu8No9WHiOB4Q+MR91IWvQ297vH9/8RkJu4jjPbgKrVaGWVBBR38Ij0rribJdHhSdllaqiY7Ms9UP2DU4XDIm+gyFtKjHpmNRVaVH8U27/VCMgV17WsSaPPC9jFPU/scrUvLGPuhHRoJexwtnqiSfinqGdCjPrYazRH6s9hb3bmk81aVhUXtFp27Hvqua8UOV3qGybRhFsjzV63rgn7Vdi0gs7VjqrzNo+Z7f6/NODkpWuQ9LGPKS6p3s81HxGUs2psc6cWSTFIKcP9ucmlXJs8YjsNS7rx8gK/cnKgXQl9qsR4jZ2t/gZWTikk/D/GpX8uqS773cR8YlOi/FoExTkaFUfz2ALKnjNSt78p6fK7v56Gh45gyVLb1qaAxH9MC+HfgT1V6DkNZM6U6Yg6ew/nU+MhqZZ+CB3uftL8jEo/qZEbep4+J8eyjhkd0mTLixX5EFUjce0P4V8TnZlb7PHocmCmQk8tIHIuCoxUkFjPRnw0MR9sOhGExBnX/aAOITebxc4c8Y6EUSJNOPhF4QpCWoJLKgz/xRD+k3Ixp9KB1V9EDQn/Z1lS6FS8WstisqgZn2s50lNStiqhBMoc1YYyZpRImX3iF8niD0mh6a/TQE7NhUeXtAOdKqCkZo165iXWpjyqt6clsmIybsYB6eRPtGyAkmn7S1K7U73+OWbUSMu2fZFBSMNwRwU3f2TF7h6PJxO21PjBa3w2p/5VghbF+i/mvMfW19fWmZFRXn5UJmMDlCyH8od8pf1wNjN6pMSoSBqpwDYF1FTHMnPdOo/Oy27+BtR4W4hRJ3zM1VQQLB22vsT0RNy882F4wrH3crUzT6VUxmxkRpO07Pkvymtrmyug9G+7YGtNglV1sbs43qNVsTvhA0ZNOTGhCIrqV0WsTXGAD9lgHxRIbT422Ud1CbmlqNiulG5iRpWU2dexhKieFeyrwxr7VGsSdNQkwSX1ssdgcye1aA87UdG0dF1rOpIm6ohBo9wCrgMlUCvFt+ZNI8mmcx7x76w0NTWtQ+2vVrbqZGqSqQK70ffh5k7qZ/PYOEVst7M1EZUUhasRSKJcT09tl9+iNzG3d0q+YW1Xks4qJu4f0I0oJYv/1Le5qYjA31ugQ1IPksqW9E9Se/3hZGYsSOHwlw4OLkOPJbjF351FUF/y+zePGk8pr8MOc3xUdBT2ddh3xWq1kPWmssbvmrTxSJfNkwe9X0B9I9CoiFr0Gn/AqrDddgxIo6MqD/lBBSp1DJSkZdnrqo+szf6OSZn99WmeJKUAz37wA5Z43cSmRR/7jUoW1vVamy0aameOPVysEm1I3l+9tkOc4+2Y812Tlu2qS4x3W8ji7/2AvZE1BPVcVQAppiub5rzFX5dIxaLvHZGI9U6XYdgO9CiRwjFVTavOCX0KOsioi1ij7qH9pBgEIF3193V4EoGAlqqVUEPGGdWjmPeHyQh1NluxHE/DDCz+8GxPan+kGrAqr6rd/zpcJFYBJijOePOe2WiQMvss123xLrb6D1j8LTqTFRKpuGUA+0jLlS5OJtfa5cxYkCYc9BKj4tGftwIW+GBUYM1a3W/UAFwRrET9V+6YDLdS7t8JKTMn5lhrPOyn4yGOAKNuOQO70ND8DTEqhCux0+A1cPIanLdcoNw2KRyoTrRlirH5E7iiLj2BG+ZZqR/TQZxCdZzJ6zXBDWQyLIkRCPePFSmzueN4us0gjcGY+kxA2+TMlClAek7Un6goWp4DkH7VxbXDaWq9elvCWJEmLNzZZ5PpwamC22ZTkTQra4+fVKg2GE0mI6c6Vy8eUhfY42I23znpCP/Y7JjjiTaTmBzeCmhTrEHSKVPuZ0kFTgJpJTLXKdndd4lAbXLuGCubglHjwKgqcsJwwKhLgRJY38bjIGBPL6E0E9UtkZBT/3DoX+XKsx5uHCtSaFMdT080seuUfqN2I+iU16qQVKw0GVnMvLyunXI+e4peJFJ7YZPj0O6GMSNlFi64qyWNHFIe6P3UIOi5edi5FDtNyAhUjq4FAnIdRbhQaLEbi7WZh5bcvZ8ZO1IwqqLFSErqKq73U1oEs/Sz1Xj6DEEB0u12H1JKKOQUCgXiHIdW23Oofu0DzzFjSAoXKbXclaYnXerVxKgpi9DxP8bOuNRpJJy5dfUSHjGnSKTyFvt8PZfq169rZJixJGWyO47/y11GcQzuUuzlYhQGKBYUrJnrNvTC3CSX+Uj1Rm2apudS7679jbfzy+7setPqBSV36eyWcL9RS4uyss5iew1Bc4sdF0VoTXB2gdjp8OmSenZaDu4ru73fNWxf6qaRNbnjeIHCSi784O8lp4+y9uIpSYHTWpx7aAnNw2tHgVMeV6yL95xa0LFwTsLtWuUOr+FFo3rUZPGPRu0uenU7giqN5y/Vc84usKi8sEJpPX9x947khNv/VTchTbj5TA0LM5NLirD1uyYLVqaUyFm3E7eZgVMgENvzdH3prV1L1j7y3B0Z5Q5Jwf0jw+LtUtz6W71l6eyTEPGl9noJ6+wCsTwn1wNXExyS35a7j+bow0x9OjYsTw6Ziqb3znxbgiZFTBqcXaz3RsHG/vFLlm0byxjm/5kUTq80x9qIUenVezFcURiThFKx3G70xOZHPnrxTtxoNEmzY07nx6JRMVOR67AlODtVObnfj12x9YDyztxoNEmZ6osVE9OVYnLyGy45BC+SyvVebXPF5E9erz/S1MCMku6cNLnjRxUTHXDFM7niFL1Ibf18csbRX1/qfX4UpucokjI7dpZXtCjlUriIVyC1yJ3urRkZP/7mU5ieo8g5KqTJMVcnV+S1y6VgTn3co0cLy3985eLhTcuZ0dVo/D8T1Z+WT97qhGu+7dbP4ar+F1+HYqmBYf4JSZM77i3McNhd7x2Fk7ZXP7Vs21fGMP+UpAnVn04rPPp0+bRpD39zcXf15gSG+SclBaNeLS+fNO3hK3ec3L9rUpipc+d++4/eXXec3L9z0uTLV0Y9Kn03pMy65zclJzDfqf4P5+bZri+Z1boAAAAASUVORK5CYII=" alt="">
+        <div><b>MINEVELOCITY</b><small><i></i><span id="headStatus">proxy online</span></small></div>
+      </a>
+      <div class="tools">
+        <button class="btn" id="reloadBtn">Reload files</button>
+        <button class="btn ghost" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+    <nav class="tabs" id="nav"></nav>
+    <main id="page"></main>
+  </div>
+</div>
+
+<div id="modal" class="hidden"><div class="panel" id="modalBox"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+const BASE = '__BASE__';
+
+/* ================= narzędzia ================= */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const $ = s => document.querySelector(s);
+const arrow = () => h('span', {class: 'ar', 'aria-hidden': 'true'});
+const block = cls => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', cls || 'deco'); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#block'); s.append(u); return s; };
+function getP(o, path) { return path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o); }
+function setP(o, path, v) {
+  const ks = path.split('.'); let cur = o;
+  for (let i = 0; i < ks.length - 1; i++) { if (typeof cur[ks[i]] !== 'object' || cur[ks[i]] === null) cur[ks[i]] = {}; cur = cur[ks[i]]; }
+  cur[ks[ks.length - 1]] = v;
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+function fmtDate(ms) { if (!ms) return '—'; const d = new Date(ms); return d.toLocaleDateString('en-GB') + ', ' + d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}); }
+function toast(msg, bad) {
+  const t = h('div', {class: 'toast' + (bad ? ' bad' : '')}, msg);
+  $('#toasts').append(t); setTimeout(() => t.remove(), 3800);
+}
+
+async function api(method, path, body) {
+  const r = await fetch(BASE + '/api' + path, {
+    method, credentials: 'same-origin',
+    headers: {'Content-Type': 'application/json', 'X-MineVelocity': '1'},
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (r.status === 401 && path !== '/login') { showLogin(); throw new Error('Session expired. Please sign in again.'); }
+  if (!r.ok) throw new Error(d.error || ('HTTP error ' + r.status));
+  return d;
+}
+async function act(promise, okMsg) {
+  try { const r = await promise; if (okMsg) toast(okMsg); return r; }
+  catch (e) { toast(e.message, true); throw e; }
+}
+
+/* ================= podgląd MiniMessage ================= */
+const previewCache = new Map();
+async function renderMM(text) {
+  if (previewCache.has(text)) return previewCache.get(text);
+  const r = await api('POST', '/preview', {text});
+  if (previewCache.size > 300) previewCache.clear();
+  previewCache.set(text, r.html);
+  return r.html;
+}
+function mmPreview(getText) {
+  const box = h('div', {class: 'mc', 'aria-label': 'In-game preview'});
+  const upd = debounce(async () => { try { box.innerHTML = await renderMM(getText()) || '&nbsp;'; } catch (e) {} }, 220);
+  upd(); box.refresh = upd; return box;
+}
+
+/* ================= pola ================= */
+const cache = { servers: [], categories: [], versions: [], providers: [] };
+
+function field(obj, path, o) {
+  o = o || {};
+  const t = o.type || 'text';
+  const val = getP(obj, path);
+  let input, extra = null;
+  const set = v => { setP(obj, path, v); if (o.onChange) o.onChange(v); };
+
+  if (t === 'bool') {
+    const cb = h('input', {type: 'checkbox', checked: !!val, onchange: e => set(e.target.checked)});
+    return h('div', {class: 'field'}, h('label', {class: 'toggle', style: 'text-transform:none;font:500 15px var(--sans);color:var(--ink)'}, cb, h('span', {class: 'sw'}), h('span', null, o.label)), o.help && h('div', {class: 'help'}, o.help));
+  }
+  if (t === 'number') {
+    input = h('input', {type: 'number', value: val ?? '', min: o.min, step: o.step || 1, oninput: e => set(e.target.value === '' ? 0 : Number(e.target.value))});
+  } else if (t === 'select' || t === 'server' || t === 'category' || t === 'version') {
+    let opts = o.options || [];
+    if (t === 'server') opts = [''].concat(cache.servers.map(s => s.name));
+    if (t === 'category') opts = [''].concat(cache.categories);
+    if (t === 'version') opts = (o.extra || []).concat(cache.versions.map(v => v.name));
+    if (val != null && val !== '' && !opts.includes(String(val))) opts = [String(val)].concat(opts);
+    input = h('select', {onchange: e => set(e.target.value)}, opts.map(x => h('option', {value: x}, x === '' ? 'none' : (o.labels && o.labels[x]) || x)));
+    input.value = val == null ? '' : String(val);
+  } else if (t === 'list') {
+    return h('div', {class: 'field'}, o.label && h('label', null, o.label), tags(obj, path, o), o.help && h('div', {class: 'help'}, o.help));
+  } else if (t === 'textarea' || t === 'mmarea') {
+    input = h('textarea', {value: val ?? '', rows: o.rows || 5, oninput: e => { set(e.target.value); if (extra) extra.refresh(); }});
+    if (t === 'mmarea') extra = mmPreview(() => getP(obj, path) || '');
+  } else {
+    input = h('input', {type: o.password ? 'password' : 'text', class: t === 'mm' || o.code ? 'code' : '', value: val ?? '', placeholder: o.placeholder, oninput: e => { set(e.target.value); if (extra) extra.refresh(); }});
+    if (t === 'mm') extra = mmPreview(() => getP(obj, path) || '');
+  }
+  return h('div', {class: 'field'}, o.label && h('label', null, o.label), input, extra, o.help && h('div', {class: 'help'}, o.help));
+}
+
+function tags(obj, path, o) {
+  o = o || {};
+  if (!Array.isArray(getP(obj, path))) setP(obj, path, []);
+  const wrap = h('div', {class: 'tags'});
+  const draw = () => {
+    wrap.innerHTML = '';
+    const arr = getP(obj, path);
+    arr.forEach((x, i) => wrap.append(h('span', {class: 'tag'},
+      o.ordered ? h('span', {class: 'n'}, (i + 1) + '.') : null,
+      String(x),
+      o.ordered && i > 0 ? h('button', {type: 'button', title: 'Move up', 'aria-label': 'Move up', onclick: () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; draw(); }}, '↑') : null,
+      h('button', {type: 'button', title: 'Delete', 'aria-label': 'Delete ' + x, onclick: () => { arr.splice(i, 1); draw(); }}, '×'))));
+    if (o.options) {
+      const left = o.options.filter(x => !arr.includes(x));
+      if (left.length) wrap.append(h('select', {style: 'width:auto', onchange: e => { if (e.target.value) { arr.push(o.numeric ? Number(e.target.value) : e.target.value); draw(); } }},
+        h('option', {value: ''}, 'Add…'), left.map(x => h('option', {value: x}, x))));
+    } else {
+      const inp = h('input', {type: 'text', placeholder: o.placeholder || 'Type and press Enter', onkeydown: e => {
+        if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) {
+          e.preventDefault();
+          const v = o.numeric ? Number(inp.value.trim()) : inp.value.trim();
+          if (!arr.includes(v)) arr.push(v);
+          draw(); wrap.querySelector('input').focus();
+        } else if (e.key === 'Backspace' && !inp.value && arr.length) { arr.pop(); draw(); wrap.querySelector('input').focus(); }
+      }});
+      wrap.append(inp);
+    }
+  };
+  draw();
+  return wrap;
+}
+
+function panel(title, desc, ...kids) {
+  return h('section', {class: 'panel'},
+    (title || desc) && h('header', null, title && h('h2', null, title), desc && h('p', null, desc)),
+    h('div', {class: 'inner'}, ...kids));
+}
+function stripPanel(color, title, desc, ...kids) { const p = panel(title, desc, ...kids); p.classList.add('strip-' + color); return p; }
+function grid(cls, ...kids) { return h('div', {class: 'grid ' + (cls || '')}, ...kids); }
+function saveBar(fn, label) { return h('div', {class: 'savebar'}, h('button', {class: 'btn orange', onclick: fn}, label || 'Save changes')); }
+function sectionTitle(text, sub) {
+  return h('div', null, h('div', {class: 'section-title'}, h('span', null, text)), sub && h('p', {class: 'page-sub'}, sub));
+}
+
+function modal(title, body, okLabel, onOk, danger) {
+  const box = $('#modalBox'); box.innerHTML = '';
+  const close = () => $('#modal').classList.add('hidden');
+  box.append(h('header', null, h('h2', null, title)), h('div', {class: 'inner'}, body,
+    h('div', {class: 'row end'}, h('button', {class: 'btn ghost', onclick: close}, 'Cancel'),
+      h('button', {class: 'btn ' + (danger ? 'red' : 'orange'), onclick: async () => { try { await onOk(); close(); } catch (e) {} }}, okLabel))));
+  $('#modal').classList.remove('hidden');
+  const f = box.querySelector('input,select,textarea'); if (f) f.focus();
+}
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.add('hidden'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').classList.add('hidden'); });
+function confirmBox(text, okLabel, fn) { modal('Are you sure?', h('p', {class: 'muted', style: 'margin:0'}, text), okLabel, fn, true); }
+
+async function loadCache() {
+  const [servers, queue, versions, providers] = await Promise.all([
+    api('GET', '/servers'), api('GET', '/config/queue'), api('GET', '/versions'), api('GET', '/providers')]);
+  cache.servers = servers; cache.categories = Object.keys(queue.categories || {}); cache.versions = versions; cache.providers = providers;
+}
+
+/* ================= nawigacja ================= */
+const PAGES = [
+  {id: 'dash', name: 'Dashboard', title: 'Live proxy'},
+  {id: 'players', name: 'Players', title: 'Players online', sub: 'Who is playing now and on which server.'},
+  {id: 'modes', name: 'Game modes', title: 'Game modes and queues', sub: 'A game mode is a group of servers, e.g. lobby or survival. Players queue for it.'},
+  {id: 'servers', name: 'Servers', title: 'Servers', sub: 'Servers connected to the proxy.'},
+  {id: 'limbo', name: 'Limbo', title: 'Limbo', sub: 'An empty world where players log in and wait in queues.'},
+  {id: 'auth', name: 'Login', title: 'Login', sub: 'How premium and non-premium players join.'},
+  {id: 'accounts', name: 'Accounts', title: 'Player accounts', sub: 'All registered players.'},
+  {id: 'profile', name: 'Profile', title: 'Player profile', sub: 'Everything about one player in one place.'},
+  {id: 'punish', name: 'Punishments', title: 'Punishments', sub: 'Bans, mutes and kicks across the whole proxy.'},
+  {id: 'antibot', name: 'Antibot', title: 'Antibot', sub: 'Protection against bot attacks.'},
+  {id: 'versions', name: 'Versions', title: 'Versions', sub: 'Which Minecraft versions can join.'},
+  {id: 'whitelist', name: 'Whitelist', title: 'Whitelist', sub: 'Who can join when the list is on.'},
+  {id: 'motd', name: 'MOTD', title: 'MOTD', sub: 'How the server looks in the server list.'},
+  {id: 'texts', name: 'Texts', title: 'Texts after joining', sub: 'Messages sent right after logging in.'},
+  {id: 'messages', name: 'Messages', title: 'Messages', sub: 'Every message players see.'},
+  {id: 'settings', name: 'Settings', title: 'Settings', sub: 'Maintenance and panel access.'},
+];
+let current = null, refreshTimer = null;
+
+function buildNav() {
+  const nav = $('#nav'); nav.innerHTML = '';
+  for (const p of PAGES) nav.append(h('a', {href: '#' + p.id, 'data-id': p.id}, p.name));
+}
+function nickLink(name) {
+  return h('a', {class: 'nick', href: '#profile/' + encodeURIComponent(name), title: 'Open profile'}, name);
+}
+
+async function go() {
+  const hash = (location.hash || '#dash').slice(1);
+  const slash = hash.indexOf('/');
+  const id = slash < 0 ? hash : hash.slice(0, slash);
+  const arg = slash < 0 ? '' : decodeURIComponent(hash.slice(slash + 1));
+  const p = PAGES.find(x => x.id === id) || PAGES[0];
+  current = p.id;
+  clearInterval(refreshTimer);
+  document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.id === p.id; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.title = p.title + ' · MineVelocity';
+  const page = $('#page'); page.innerHTML = '<p class="empty">Loading…</p>';
+  try {
+    const el = await VIEWS[p.id](arg);
+    if (current === p.id) {
+      page.innerHTML = '';
+      if (p.id !== 'dash') page.append(sectionTitle(p.title, p.sub));
+      page.append(el);
+    }
+  } catch (e) { page.innerHTML = ''; page.append(sectionTitle('Error'), panel(null, null, h('p', {class: 'empty'}, e.message))); }
+}
+
+const VIEWS = {};
+
+/* ---------- strona główna ---------- */
+VIEWS.dash = async () => {
+  const wrap = h('div');
+  const draw = async () => {
+    const d = await api('GET', '/overview');
+    $('#headStatus').textContent = 'proxy online · ' + d.online + ' players';
+    wrap.innerHTML = '';
+
+    const totalNodes = d.queues.reduce((a, q) => a + q.nodesTotal, 0);
+    const onlineNodes = d.queues.reduce((a, q) => a + q.nodesOnline, 0);
+    const queued = d.queues.reduce((a, q) => a + q.queued, 0);
+
+    const left = h('div', {class: 'left'},
+      h('div', {class: 'tile green'}, block(),
+        h('div', {class: 'big'}, d.online),
+        h('h3', null, d.online === 1 ? 'player online' : 'players online'),
+        h('p', null, d.authenticated + ' logged in, ' + d.pendingAuth + ' waiting for /login'),
+        h('div', null, h('a', {class: 'btn', href: '#players'}, 'See players', arrow()))),
+      h('div', {class: 'tile blue'}, block(),
+        h('h3', null, d.queues.length + (d.queues.length === 1 ? ' game mode' : ' game modes')),
+        h('p', null, onlineNodes + ' of ' + totalNodes + ' servers up, ' + (queued ? queued + ' in queue' : 'queues empty')),
+        h('div', null, h('a', {class: 'btn', href: '#modes'}, 'Manage game modes', arrow()))));
+
+    const bc = {m: '{prefix}<gold>Announcement</gold> <gray>» <white>'};
+    const right = h('div', {class: 'tile orange right'}, block(),
+      h('h3', null, 'Announcement'),
+      h('p', null, 'The message goes to the chat of every online player.'),
+      h('div', {style: 'background:#fff;border:2px solid var(--line);padding:14px;color:var(--ink);margin-bottom:18px'}, field(bc, 'm', {type: 'mm'})),
+      h('div', null, h('button', {class: 'btn', onclick: () => act(api('POST', '/broadcast', {message: bc.m}), 'Announcement sent')}, 'Send to everyone', arrow())));
+
+    wrap.append(h('div', {class: 'hero'}, left, right));
+
+    wrap.append(sectionTitle('Server status'));
+    wrap.append(grid('c2',
+      panel('Game modes', null, d.queues.length ? h('div', {class: 'scroll'}, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Game mode'), h('th', null, 'Servers'), h('th', null, 'Players'), h('th', null, 'Queue'))),
+        h('tbody', null, d.queues.map(q => h('tr', null,
+          h('td', null, h('b', null, q.display)),
+          h('td', null, h('div', {class: 'row', style: 'flex-wrap:nowrap'},
+            h('div', {class: 'cap' + (q.nodesOnline ? '' : ' none')}, h('i', {style: 'width:' + (q.nodesTotal ? Math.max(8, q.nodesOnline / q.nodesTotal * 100) : 100) + '%'})),
+            h('span', {class: 'muted'}, q.nodesOnline + '/' + q.nodesTotal))),
+          h('td', null, q.players),
+          h('td', null, q.queued ? h('span', {title: q.queuedNames.join(', ')}, q.queued) : h('span', {class: 'muted'}, 'empty'))))))) :
+        h('p', {class: 'empty'}, 'There are no game modes yet. ', h('a', {href: '#modes'}, 'Add the first one'), '.')),
+      panel('Proxy', null, h('table', null, h('tbody', null,
+        [['Proxy version', d.velocity], ['Running since', d.uptime], ['Memory', d.memoryUsed + ' / ' + d.memoryMax + ' MB'], ['Player versions', d.versions], ['Accounts', d.accounts + ' (premium: ' + d.premiumAccounts + ')']]
+          .map(([k, v]) => h('tr', null, h('td', {class: 'muted'}, k), h('td', null, h('b', null, v)))),
+        h('tr', null, h('td', {class: 'muted'}, 'Limbo server'), h('td', null, d.limbo ? h('span', {class: 'state on'}, d.limbo + (d.limboEmbedded ? ' (built-in)' : '')) : h('span', {class: 'state off'}, 'not set'))),
+        h('tr', null, h('td', {class: 'muted'}, 'Antibot'), h('td', null, d.attack ? h('span', {class: 'badge red'}, 'attack — ' + d.cps + ' conn./s') : h('span', {class: 'state on'}, 'calm, ' + d.cps + ' conn./s'))),
+        h('tr', null, h('td', {class: 'muted'}, 'Active punishments'), h('td', null, h('b', null, d.activeBans + ' bans, ' + d.activeMutes + ' mutes'))),
+        h('tr', null, h('td', {class: 'muted'}, 'Maintenance'), h('td', null, d.maintenance ? h('span', {class: 'badge orange'}, 'on' + (d.maintenanceEnd ? ' until ' + fmtDate(d.maintenanceEnd) : ''))
+          : d.maintenanceStart ? h('a', {href: '#settings', class: 'badge orange', style: 'text-decoration:none'}, 'scheduled ' + fmtDate(d.maintenanceStart)) : h('span', {class: 'muted'}, 'no'))),
+        h('tr', null, h('td', {class: 'muted'}, 'Whitelist'), h('td', null, d.whitelist ? h('span', {class: 'badge orange'}, 'on') : h('span', {class: 'muted'}, 'off'))))))));
+  };
+  await draw();
+  refreshTimer = setInterval(() => { if (current === 'dash' && !document.hidden && !document.activeElement.matches('input,textarea')) draw().catch(() => {}); }, 5000);
+  return wrap;
+};
+
+/* ---------- gracze ---------- */
+VIEWS.players = async () => {
+  await loadCache();
+  const wrap = h('div');
+  const draw = async () => {
+    const list = await api('GET', '/players');
+    wrap.innerHTML = '';
+    wrap.append(panel(null, null, list.length ? h('div', {class: 'scroll'}, h('table', null,
+      h('thead', null, h('tr', null, ['Player', 'Account', 'Server', 'Queue', 'Version', 'Ping', ''].map(x => h('th', null, x)))),
+      h('tbody', null, list.map(p => h('tr', null,
+        h('td', null, nickLink(p.name), h('div', {class: 'code muted', style: 'font-size:12.5px'}, p.ip || '')),
+        h('td', null, h('span', {class: 'badge ' + (p.premium ? 'orange' : '')}, p.premium ? 'premium' : 'non-premium'),
+          p.authenticated ? null : h('div', {class: 'muted', style: 'font-size:12.5px;margin-top:4px'}, 'hasn’t logged in yet')),
+        h('td', null, p.server || '—'),
+        h('td', null, p.queue ? p.queue + ', place ' + p.position : '—'),
+        h('td', null, p.version), h('td', null, p.ping + ' ms'),
+        h('td', null, h('div', {class: 'row end', style: 'flex-wrap:nowrap'},
+          h('button', {class: 'btn sm', onclick: () => sendModal(p.name)}, 'Move'),
+          h('button', {class: 'btn sm', onclick: () => msgModal(p.name)}, 'Message'),
+          h('button', {class: 'btn sm red', onclick: () => kickModal(p.name, draw)}, 'Kick')))))))) :
+      h('p', {class: 'empty'}, 'Nobody is playing. Players appear here as soon as they join the proxy.')));
+  };
+  await draw();
+  refreshTimer = setInterval(() => { if (current === 'players' && !document.hidden && $('#modal').classList.contains('hidden')) draw().catch(() => {}); }, 6000);
+  return wrap;
+};
+function kickModal(name, after) {
+  const st = {reason: '<red>You were kicked from the server.'};
+  modal('Kick ' + name, field(st, 'reason', {type: 'mm', label: 'Reason shown to the player'}), 'Kick', async () => { await act(api('POST', '/players/kick', {name, reason: st.reason}), 'Kicked player ' + name); after && after(); }, true);
+}
+function sendModal(name) {
+  const st = {category: cache.categories[0] || ''};
+  modal('Move ' + name, field(st, 'category', {type: 'category', label: 'Game mode', help: 'The player will join the queue for this game mode.'}), 'Move', () => act(api('POST', '/players/send', {name, category: st.category}), 'Player ' + name + ' waiting in a queue'));
+}
+function msgModal(name) {
+  const st = {message: '{prefix}<gray>'};
+  modal('Message to ' + name, field(st, 'message', {type: 'mm'}), 'Send', () => act(api('POST', '/players/message', {name, message: st.message}), 'Message sent'));
+}
+
+/* ---------- tryby ---------- */
+VIEWS.modes = async () => {
+  await loadCache();
+  const cfg = await api('GET', '/config/queue');
+  const status = await api('GET', '/queues');
+  cfg.categories = cfg.categories || {};
+  const wrap = h('div');
+  const COLORS = ['green', 'blue', 'orange'];
+  const strategies = ['LEAST_PLAYERS', 'MOST_PLAYERS', 'RANDOM', 'FIRST_AVAILABLE'];
+  const stLabels = {LEAST_PLAYERS: 'To the emptiest server', MOST_PLAYERS: 'Fill one by one', RANDOM: 'Random', FIRST_AVAILABLE: 'First free one on the list'};
+  const srvByName = n => cache.servers.find(s => s.name.toLowerCase() === String(n).toLowerCase());
+
+  const draw = () => {
+    wrap.innerHTML = '';
+    const ids = Object.keys(cfg.categories);
+    wrap.append(h('div', {class: 'row', style: 'justify-content:center;margin-bottom:26px'}, h('button', {class: 'btn orange', onclick: addCategory}, 'Add a new game mode', arrow())));
+    if (!ids.length) wrap.append(panel(null, null, h('p', {class: 'empty'}, 'There are no game modes yet.')));
+
+    ids.forEach((id, idx) => {
+      const c = cfg.categories[id];
+      c.nodes = c.nodes && !Array.isArray(c.nodes) ? c.nodes : {};
+      c.aliases = c.aliases || [];
+      const st = status.find(s => s.id === id);
+      const color = c.enabled === false ? 'red' : COLORS[idx % COLORS.length];
+      const nameBox = h('span', {class: 'display'});
+      renderMM(c['display-name'] || id).then(x => nameBox.innerHTML = x).catch(() => {});
+
+      const nodes = h('div', {class: 'nodes'});
+      for (const [node, ncfg] of Object.entries(c.nodes)) {
+        const s = srvByName(node);
+        const nc = typeof ncfg === 'object' && ncfg ? ncfg : {'max-players': Number(ncfg) || 0};
+        c.nodes[node] = nc;
+        const stCls = !s ? 'off' : s.online ? 'on' : s.online === false ? 'off' : '';
+        nodes.append(h('div', {class: 'node'},
+          h('div', null, h('div', {class: 'row'}, h('b', null, node), h('span', {class: 'state ' + stCls}, !s ? 'no such server' : s.online ? 'up · ' + s.players + ' players' : s.online === false ? 'not responding' : 'checking')),
+            h('div', {class: 'addr'}, s ? s.address : '')),
+          h('label', {class: 'field'}, h('span', {class: 'help'}, 'Player limit (0 = none)'), h('input', {type: 'number', min: 0, value: nc['max-players'] ?? 0, oninput: e => nc['max-players'] = Number(e.target.value) || 0})),
+          h('div', {class: 'act'}, h('button', {class: 'btn sm', onclick: () => { delete c.nodes[node]; draw(); }}, 'Disconnect'))));
+      }
+      if (!Object.keys(c.nodes).length) nodes.append(h('p', {class: 'empty'}, 'This game mode has no servers — players will wait in the queue forever.'));
+
+      wrap.append(h('section', {class: 'mode'},
+        h('div', {class: 'tile ' + color}, h('div', {class: 'mode-head'},
+          h('span', {class: 'id'}, id), nameBox,
+          st ? h('span', {class: 'state ' + (st.nodesOnline ? 'on' : 'off')}, st.nodesOnline + '/' + st.nodesTotal + ' servers up') : null,
+          st && st.queued ? h('span', {class: 'badge'}, st.queued + ' in queue') : null,
+          c.enabled === false ? h('span', {class: 'badge'}, 'off') : null,
+          cfg.settings && cfg.settings['default-category'] === id ? h('span', {class: 'badge'}, 'default') : null,
+          h('span', {class: 'grow'}),
+          h('button', {class: 'btn sm', onclick: () => confirmBox('Delete the game mode ' + id + '? Players waiting in its queue will be removed from it.', 'Delete game mode', async () => { delete cfg.categories[id]; await saveModes(); })}, 'Delete game mode'))),
+        h('div', {class: 'inner', style: 'padding:22px'},
+          grid('c3',
+            field(c, 'display-name', {type: 'mm', label: 'In-game name', onChange: debounce(() => renderMM(c['display-name'] || id).then(x => nameBox.innerHTML = x), 300)}),
+            field(c, 'strategy', {type: 'select', label: 'Where to send players', options: strategies, labels: stLabels}),
+            field(c, 'aliases', {type: 'list', label: 'Commands', help: 'Type lobby and players get /lobby. An NPC on the game server can run this command too.'}),
+            field(c, 'fallback', {type: 'category', label: 'After a kick from a server', help: 'Empty = back to the same game mode.'}),
+            field(c, 'permission', {label: 'Required permission', placeholder: 'empty = everyone', code: true}),
+            h('div', {class: 'field'}, h('label', null, 'Availability'), field(c, 'enabled', {type: 'bool', label: 'Game mode enabled'}))),
+          nodes,
+          h('div', {class: 'row', style: 'margin-top:16px'},
+            h('button', {class: 'btn sm', onclick: () => addNode(c)}, 'Connect an existing server'),
+            h('button', {class: 'btn sm blue', onclick: () => addNewServerNode(c)}, 'Add a new server by IP')))));
+    });
+
+    wrap.append(stripPanel('orange', 'Queue rules', 'They apply to every game mode.',
+      grid('c3',
+        field(cfg, 'settings.default-category', {type: 'category', label: 'Game mode after login'}),
+        field(cfg, 'settings.interval-ms', {type: 'number', label: 'Let in every (ms)', min: 250}),
+        field(cfg, 'settings.send-per-tick', {type: 'number', label: 'Players at once', min: 1}),
+        field(cfg, 'settings.status-check-ms', {type: 'number', label: 'Check servers every (ms)', min: 1000}),
+        field(cfg, 'settings.no-servers-message-seconds', {type: 'number', label: '"No servers" message every (s)'}),
+        field(cfg, 'settings.priority-levels', {type: 'list', label: 'Priority levels', numeric: true, help: 'Permission proxycore.queue.priority.<level>, higher joins sooner.'})),
+      h('div', {class: 'gap'}),
+      h('div', {class: 'row', style: 'gap:30px'},
+        field(cfg, 'settings.always-queue', {type: 'bool', label: 'Queue even when there is a free slot'}),
+        field(cfg, 'settings.return-to-limbo-on-kick', {type: 'bool', label: 'After a kick from a server go back to the queue'}))));
+    wrap.append(saveBar(saveModes, 'Save game modes'));
+  };
+
+  async function saveModes() {
+    await act(api('PUT', '/config/queue', cfg), 'Game modes saved');
+    await loadCache();
+    const s2 = await api('GET', '/queues'); status.length = 0; status.push(...s2);
+    draw();
+  }
+  function addCategory() {
+    const st = {id: '', display: ''};
+    modal('New game mode', h('div', {class: 'grid'},
+      field(st, 'id', {label: 'ID', placeholder: 'survival', help: 'Lowercase letters, digits, - and _. By default this creates a /survival command for NPCs.', code: true}),
+      field(st, 'display', {type: 'mm', label: 'In-game name', placeholder: '<gold>Survival'})), 'Create game mode', async () => {
+      const id = st.id.trim().toLowerCase();
+      if (!/^[a-z0-9_-]{1,32}$/.test(id)) { toast('The ID can only have lowercase letters, digits, - and _.', true); throw new Error(); }
+      if (cfg.categories[id]) { toast('Game mode ' + id + ' already exists.', true); throw new Error(); }
+      cfg.categories[id] = {'display-name': st.display || id, enabled: true, strategy: 'LEAST_PLAYERS', permission: '', fallback: '', aliases: [id], nodes: {}};
+      draw(); toast('Game mode ' + id + ' added. Connect servers and save.');
+    });
+  }
+  function addNode(c) {
+    const free = cache.servers.map(s => s.name).filter(n => !Object.keys(c.nodes).some(k => k.toLowerCase() === n.toLowerCase()));
+    if (!free.length) { toast('All servers are already connected. Add a new one by IP.', true); return; }
+    const st = {server: free[0], max: 100};
+    modal('Connect server', h('div', {class: 'grid'}, field(st, 'server', {type: 'select', label: 'Server', options: free}), field(st, 'max', {type: 'number', label: 'Player limit (0 = none)'})), 'Connect', () => {
+      c.nodes[st.server] = {'max-players': st.max}; draw();
+    });
+  }
+  function addNewServerNode(c) {
+    const st = {name: '', address: '127.0.0.1:25566', max: 100};
+    modal('New server', h('div', {class: 'grid'},
+      field(st, 'name', {label: 'Name', placeholder: 'survival1', code: true}),
+      field(st, 'address', {label: 'Address and port', placeholder: '127.0.0.1:25566', code: true}),
+      field(st, 'max', {type: 'number', label: 'Player limit (0 = none)'})), 'Add server', async () => {
+      await act(api('POST', '/servers', {name: st.name.trim(), address: st.address.trim()}), 'Server ' + st.name + ' added to the proxy');
+      c.nodes[st.name.trim()] = {'max-players': st.max};
+      await loadCache(); draw();
+    });
+  }
+  draw();
+  return wrap;
+};
+
+/* ---------- serwery ---------- */
+VIEWS.servers = async () => {
+  const wrap = h('div');
+  const draw = async () => {
+    await loadCache();
+    const auth = await api('GET', '/config/auth');
+    wrap.innerHTML = '';
+    const st = {name: '', address: ''};
+    wrap.append(h('div', {class: 'tile blue', style: 'margin-bottom:24px'}, block(),
+      h('h3', null, 'Add server'),
+      h('p', null, 'Works right away — no restart and no velocity.toml editing.'),
+      h('div', {class: 'grid c3', style: 'align-items:end;background:#fff;border:2px solid var(--line);padding:16px;color:var(--ink);max-width:860px'},
+        field(st, 'name', {label: 'Name', placeholder: 'lobby2', code: true}),
+        field(st, 'address', {label: 'Address and port', placeholder: '127.0.0.1:25567', code: true}),
+        h('div', null, h('button', {class: 'btn orange', onclick: async () => { await act(api('POST', '/servers', st), 'Server ' + st.name + ' added to the proxy'); draw(); }}, 'Add server')))));
+    wrap.append(panel(null, null, h('div', {class: 'scroll'}, h('table', null,
+      h('thead', null, h('tr', null, ['Server', 'Address', 'Players', 'Game mode', 'From', ''].map(x => h('th', null, x)))),
+      h('tbody', null, cache.servers.map(s => h('tr', null,
+        h('td', null, h('div', {class: 'row'}, h('b', null, s.name), h('span', {class: 'state ' + (s.online ? 'on' : s.online === false ? 'off' : '')}, s.online ? 'up' : s.online === false ? 'not responding' : 'checking'), s.limbo ? h('span', {class: 'badge green'}, 'limbo') : null)),
+        h('td', {class: 'code'}, s.address), h('td', null, s.players), h('td', null, s.category || '—'),
+        h('td', {class: 'muted'}, s.managed ? 'panel' : 'velocity.toml'),
+        h('td', null, h('div', {class: 'row end', style: 'flex-wrap:nowrap'},
+          !s.limbo ? h('button', {class: 'btn sm', onclick: async () => { auth['limbo-server'] = s.name; await act(api('PUT', '/config/auth', auth), s.name + ' is now the limbo server'); draw(); }}, 'Set as limbo') : null,
+          s.managed ? h('button', {class: 'btn sm red', onclick: () => confirmBox('Remove the server ' + s.name + ' from the proxy? Players on it will be disconnected.', 'Remove server', async () => { await act(api('DELETE', '/servers/' + encodeURIComponent(s.name)), 'Server removed'); draw(); })}, 'Delete') : null)))))))));
+  };
+  await draw();
+  return wrap;
+};
+
+/* ---------- logowanie ---------- */
+VIEWS.auth = async () => {
+  await loadCache();
+  const cfg = await api('GET', '/config/auth');
+  const provs = cache.providers.map(p => p.id);
+  return h('div',
+    stripPanel('green', 'Who logs in with a password', null, grid('c2',
+      field(cfg, 'premium.mode', {type: 'select', label: 'Rule', options: ['AUTO', 'OFFLINE_ONLY', 'ONLINE_ONLY'], labels: {AUTO: 'Premium joins instantly, everyone else gives a password', OFFLINE_ONLY: 'Everyone gives a password', ONLINE_ONLY: 'Premium accounts only'}}),
+      field(cfg, 'limbo-server', {type: 'server', label: 'Server for login and waiting', help: 'Best a light void server, e.g. NanoLimbo.'}),
+      field(cfg, 'premium.auto-detect', {type: 'bool', label: 'Detect premium for new players', help: 'When off, the player has to type /premium confirm themselves.'}),
+      field(cfg, 'name-regex', {label: 'Allowed nicknames (regular expression)', code: true}))),
+    stripPanel('blue', 'Mojang API', 'Asked in order. If the first API doesn’t answer, we ask the next one.',
+      grid('c2',
+        field(cfg, 'premium.providers', {type: 'list', label: 'Order', options: provs, ordered: true}),
+        h('div', {class: 'field'}, h('label', null, 'Available'), h('div', {style: 'font-size:14px'}, cache.providers.map(p => h('div', {style: 'margin-bottom:3px'}, h('b', {class: 'code'}, p.id), ' ', h('span', {class: 'muted'}, p.description)))))),
+      h('div', {class: 'gap'}),
+      grid('c3',
+        field(cfg, 'premium.custom-url', {label: 'Custom API address', help: '{name} is the nickname. 200 = premium, 204 or 404 = no account.', code: true}),
+        field(cfg, 'premium.timeout-ms', {type: 'number', label: 'Wait for an answer (ms)'}),
+        field(cfg, 'premium.cache-minutes', {type: 'number', label: 'Remember the result (min)'}),
+        field(cfg, 'premium.on-api-error', {type: 'select', label: 'When no API answers', options: ['OFFLINE', 'DENY'], labels: {OFFLINE: 'Let in as non-premium', DENY: 'Don’t let in'}}),
+        field(cfg, 'premium.uuid-mode', {type: 'select', label: 'UUIDs of premium players', options: ['ONLINE', 'OFFLINE'], labels: {ONLINE: 'Original from Mojang', OFFLINE: 'Same as non-premium'}}))),
+    stripPanel('orange', 'Passwords and login time', null, grid('c3',
+      field(cfg, 'login.timeout-seconds', {type: 'number', label: 'Time to log in (s)'}),
+      field(cfg, 'login.max-attempts', {type: 'number', label: 'Password attempts'}),
+      field(cfg, 'login.reminder-interval-seconds', {type: 'number', label: 'Remind every (s)'}),
+      field(cfg, 'register.min-length', {type: 'number', label: 'Shortest password'}),
+      field(cfg, 'register.max-length', {type: 'number', label: 'Longest password'}),
+      field(cfg, 'register.max-accounts-per-ip', {type: 'number', label: 'Accounts per IP (0 = no limit)'}),
+      field(cfg, 'session.minutes', {type: 'number', label: 'Remember login from IP (min)'}),
+      h('div', {class: 'field'}, field(cfg, 'session.enabled', {type: 'bool', label: 'Don’t ask for the password from the same IP'}), field(cfg, 'login.bossbar', {type: 'bool', label: 'Countdown bar'}))),
+      h('div', {class: 'gap'}),
+      grid('c2',
+        field(cfg, 'register.blocked-passwords', {type: 'list', label: 'Forbidden passwords'}),
+        field(cfg, 'allowed-commands', {type: 'list', label: 'Commands available before logging in'}))),
+    saveBar(() => act(api('PUT', '/config/auth', cfg), 'Login settings saved')));
+};
+
+/* ---------- konta ---------- */
+VIEWS.accounts = async () => {
+  const list = h('div');
+  const st = {q: ''};
+  const draw = async () => {
+    const rows = await api('GET', '/accounts?q=' + encodeURIComponent(st.q));
+    list.innerHTML = '';
+    list.append(rows.length ? h('div', {class: 'scroll'}, h('table', null,
+      h('thead', null, h('tr', null, ['Player', 'Account', 'Registration', 'Last seen', 'IP', ''].map(x => h('th', null, x)))),
+      h('tbody', null, rows.map(a => h('tr', null,
+        h('td', null, h('div', {class: 'row'}, nickLink(a.name), a.online ? h('span', {class: 'state on'}, 'online') : null)),
+        h('td', null, h('span', {class: 'badge ' + (a.premium ? 'orange' : '')}, a.premium ? 'premium' : 'non-premium'), a.hasPassword ? h('span', {class: 'muted', style: 'font-size:12.5px;margin-left:8px'}, 'has a password') : null),
+        h('td', {class: 'muted'}, fmtDate(a.registeredAt)), h('td', {class: 'muted'}, fmtDate(a.lastLogin)),
+        h('td', {class: 'code muted'}, a.lastIp || '—'),
+        h('td', null, h('div', {class: 'row end', style: 'flex-wrap:nowrap'},
+          h('button', {class: 'btn sm', onclick: async () => { await act(api('POST', '/accounts/premium', {name: a.name, premium: !a.premium}), a.name + ': ' + (a.premium ? 'non-premium' : 'premium')); draw(); }}, a.premium ? 'To non-premium' : 'To premium'),
+          h('button', {class: 'btn sm', onclick: () => { const s = {pw: ''}; modal('New password for ' + a.name, field(s, 'pw', {label: 'Password', password: true}), 'Set password', async () => { await act(api('POST', '/accounts/password', {name: a.name, password: s.pw}), 'Password set'); draw(); }); }}, 'Set password'),
+          h('button', {class: 'btn sm red', onclick: () => confirmBox('Delete the account ' + a.name + '? They will register again the next time they join.', 'Delete account', async () => { await act(api('POST', '/accounts/delete', {name: a.name}), 'Account deleted'); draw(); })}, 'Delete')))))))) :
+      h('p', {class: 'empty'}, st.q ? 'Nothing matches “' + st.q + '”.' : 'Nobody has registered yet.'));
+  };
+  const search = debounce(draw, 250);
+  await draw();
+  return panel(null, null,
+    h('div', {class: 'row'}, h('input', {type: 'text', placeholder: 'Search by nickname or IP', style: 'max-width:360px', 'aria-label': 'Search accounts', oninput: e => { st.q = e.target.value; search(); }}), h('span', {class: 'grow'}), h('span', {class: 'muted', style: 'font-size:13px'}, 'Showing the 200 most recently active')),
+    h('div', {class: 'gap'}), list);
+};
+
+/* ---------- wersje ---------- */
+VIEWS.versions = async () => {
+  await loadCache();
+  const cfg = await api('GET', '/config/protocol');
+  const names = cache.versions.map(v => v.name);
+  return h('div',
+    stripPanel('green', 'Version range', 'A player with another version sees red text in the server list and can’t join.', grid('c3',
+      field(cfg, 'min-version', {type: 'version', label: 'From version', extra: ['oldest']}),
+      field(cfg, 'max-version', {type: 'version', label: 'Up to version', extra: ['latest']}),
+      h('div', {class: 'field'}, h('label', null, 'Block'), field(cfg, 'enabled', {type: 'bool', label: 'Enabled'}))),
+      h('div', {class: 'gap'}),
+      field(cfg, 'blocked-versions', {type: 'list', label: 'Also block single versions', options: names})),
+    stripPanel('blue', 'What the player sees', null, h('div', {class: 'grid'},
+      field(cfg, 'ping-version-text', {type: 'mm', label: 'Text in the server list', help: '{min} and {maxver} are the range limits.'}),
+      field(cfg, 'kick-message', {type: 'mmarea', label: 'Disconnect screen', rows: 3, help: '{version} is the player’s version. <newline> breaks the line.'}))),
+    saveBar(() => act(api('PUT', '/config/protocol', cfg), 'Version block saved')));
+};
+
+/* ---------- whitelista ---------- */
+VIEWS.whitelist = async () => {
+  const cfg = await api('GET', '/config/whitelist');
+  return h('div',
+    stripPanel(cfg.enabled ? 'green' : 'orange', 'Player list', null,
+      h('div', {class: 'row', style: 'gap:30px'},
+        field(cfg, 'enabled', {type: 'bool', label: 'Whitelist on'}),
+        field(cfg, 'kick-unlisted-on-enable', {type: 'bool', label: 'After saving, kick people not on the list'})),
+      h('div', {class: 'gap'}),
+      field(cfg, 'players', {type: 'list', label: 'Players on the list', placeholder: 'Type a nickname and press Enter'}),
+      h('div', {class: 'gap'}),
+      grid('c2',
+        field(cfg, 'kick-message', {type: 'mmarea', label: 'Screen for people not on the list', rows: 3, help: '{player} is the player’s nickname.'}),
+        field(cfg, 'bypass-permission', {label: 'Permission that lets players join anyway', code: true}))),
+    saveBar(() => act(api('PUT', '/config/whitelist', cfg), 'Whitelist saved')));
+};
+
+/* ---------- motd ---------- */
+VIEWS.motd = async () => {
+  const cfg = await api('GET', '/config/motd');
+  cfg.motds = cfg.motds || [];
+  const wrap = h('div');
+  const draw = () => {
+    wrap.innerHTML = '';
+    const list = stripPanel('green', 'Descriptions', 'On every server list refresh the player sees one of them. {online}, {max}, {min} and {maxver} are filled in automatically.');
+    const inner = list.querySelector('.inner');
+    cfg.motds.forEach((m, i) => {
+      const ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ico.setAttribute('class', 'ico');
+      const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#block'); ico.append(u);
+      const prev = h('div', {class: 'entry'}, ico, h('div', {class: 'meta'},
+        h('div', {class: 'name'}, h('span', null, 'Minecraft Server'), h('span', null, '0/' + (cfg.players?.max ?? 0))), h('div', {class: 'desc'})));
+      const upd = debounce(async () => { try { prev.querySelector('.desc').innerHTML = await renderMM((m.line1 || '') + '\n' + (m.line2 || '')); } catch (e) {} }, 220);
+      inner.append(h('div', {style: 'padding-bottom:20px;margin-bottom:20px;border-bottom:2px solid #efefef'},
+        prev, h('div', {class: 'gap'}),
+        grid('c2', field(m, 'line1', {label: 'First line', code: true, onChange: upd}), field(m, 'line2', {label: 'Second line', code: true, onChange: upd})),
+        cfg.motds.length > 1 ? h('div', {class: 'row end', style: 'margin-top:10px'}, h('button', {class: 'btn sm red', onclick: () => { cfg.motds.splice(i, 1); draw(); }}, 'Delete this description')) : null));
+      upd();
+    });
+    inner.append(h('div', {class: 'row'},
+      h('button', {class: 'btn', onclick: () => { cfg.motds.push({line1: '<gold>Your server’, line2: ’<gray>Second description'}); draw(); }}, 'Add a description'),
+      h('span', {class: 'grow'}),
+      h('div', {style: 'width:260px'}, field(cfg, 'mode', {type: 'select', options: ['RANDOM', 'CYCLE'], labels: {RANDOM: 'Show randomly', CYCLE: 'Show in turn'}}))));
+    wrap.append(list);
+
+    wrap.append(stripPanel('blue', 'Player count and version', null, grid('c3',
+      field(cfg, 'players.max-mode', {type: 'select', label: 'Slots', options: ['FIXED', 'ONLINE_PLUS_ONE', 'REAL'], labels: {FIXED: 'Fixed number', ONLINE_PLUS_ONE: 'Always one more than online', REAL: 'As in velocity.toml'}}),
+      field(cfg, 'players.max', {type: 'number', label: 'Fixed number of slots'}),
+      field(cfg, 'players.online-offset', {type: 'number', label: 'Add to online'}),
+      field(cfg, 'version.text', {type: 'mm', label: 'Custom text instead of the count', placeholder: 'empty = player count'}),
+      h('div', {class: 'field'}, h('label', null, 'Text'), field(cfg, 'version.always-show', {type: 'bool', label: 'Always show'})),
+      field(cfg, 'favicon', {label: 'Icon (64×64 PNG in the plugin folder)', code: true})),
+      h('div', {class: 'gap'}),
+      grid('c2',
+        field(cfg, 'hover.lines', {type: 'list', label: 'Tooltip when hovering the player count', placeholder: 'A MiniMessage line and Enter'}),
+        h('div', {class: 'field'}, h('label', null, 'On'), field(cfg, 'hover.enabled', {type: 'bool', label: 'Tooltip'}), field(cfg, 'enabled', {type: 'bool', label: 'Custom MOTD'})))));
+    wrap.append(saveBar(() => act(api('PUT', '/config/motd', cfg), 'MOTD saved')));
+  };
+  draw();
+  return wrap;
+};
+
+/* ---------- teksty ---------- */
+VIEWS.texts = async () => {
+  const [files, conf] = await Promise.all([api('GET', '/texts'), api('GET', '/config/config')]);
+  const wrap = h('div');
+  let sel = files[0] ? files[0].file : null;
+  const draw = () => {
+    wrap.innerHTML = '';
+    const f = files.find(x => x.file === sel);
+    const tabs = h('div', {class: 'filetabs'},
+      files.map(x => h('button', {class: 'btn sm', 'aria-current': x.file === sel ? 'true' : null, onclick: () => { sel = x.file; draw(); }}, x.file)),
+      h('button', {class: 'btn sm blue', onclick: () => { const s = {name: ''}; modal('New file', field(s, 'name', {label: 'File name', placeholder: 'news.txt', code: true}), 'Create file', async () => {
+        let n = s.name.trim(); if (!n.endsWith('.txt')) n += '.txt';
+        await act(api('PUT', '/texts', {file: n, content: '<gray>New text'}), 'Plik ' + n + ' created'); files.push({file: n, content: '<gray>New text'}); sel = n; draw(); }); }}, 'New file'));
+    const editor = stripPanel('green', 'Files', null, tabs);
+    const inner = editor.querySelector('.inner');
+    if (f) {
+      const prev = h('div', {class: 'mc', style: 'min-height:100%'});
+      const upd = debounce(async () => {
+        try { prev.innerHTML = (await api('POST', '/preview-text', {text: f.content})).html; } catch (e) {}
+      }, 300);
+      inner.append(grid('c2',
+        h('div', {class: 'field'}, h('label', null, 'Text'), h('textarea', {rows: 16, value: f.content, oninput: e => { f.content = e.target.value; upd(); }}),
+          h('div', {class: 'help'}, 'Each line is a separate message. Lines starting with # are skipped. {player}, {online}, {date}, {prefix}. {head:0}…{head:7} are rows of the face from the player’s skin, and {pad} lines up whatever comes after it in one column (head on the right). The preview shows Steve’s face; in game the column is pixel-perfect.')),
+        h('div', {class: 'field'}, h('label', null, 'This is what the player sees'), prev)),
+        h('div', {class: 'row end', style: 'margin-top:16px'},
+          h('button', {class: 'btn red', onclick: () => confirmBox('Delete the file ' + f.file + '?', 'Delete file', async () => { await act(api('DELETE', '/texts/' + encodeURIComponent(f.file)), 'File deleted'); files.splice(files.indexOf(f), 1); sel = files[0] ? files[0].file : null; draw(); })}, 'Delete file'),
+          h('button', {class: 'btn orange', onclick: () => act(api('PUT', '/texts', {file: f.file, content: f.content}), 'Plik ' + f.file + ' saved')}, 'Save file')));
+      upd();
+    } else inner.append(h('p', {class: 'empty'}, 'No files. Create the first one with “New file”.'));
+    wrap.append(editor);
+
+    wrap.append(stripPanel('orange', 'When to send', null, grid('c3',
+      h('div', {class: 'field'}, h('label', null, 'Sending'), field(conf, 'after-login.enabled', {type: 'bool', label: 'On'})),
+      field(conf, 'after-login.delay-ms', {type: 'number', label: 'Wait after login (ms)'}),
+      field(conf, 'after-login.files', {type: 'list', label: 'Files, in this order', options: files.map(x => x.file), ordered: true})),
+      h('div', {class: 'row end', style: 'margin-top:16px'}, h('button', {class: 'btn', onclick: () => act(api('PUT', '/config/config', conf), 'Sending settings saved')}, 'Save sending settings'))));
+  };
+  draw();
+  return wrap;
+};
+
+/* ---------- wiadomości ---------- */
+VIEWS.messages = async () => {
+  const cfg = await api('GET', '/config/messages');
+  const GROUPS = {prefix: 'Prefix', general: 'General', auth: 'Login', titles: 'On-screen titles', queue: 'Queue', admin: 'Admin commands'};
+  const COL = {prefix: 'orange', general: 'orange', auth: 'green', titles: 'blue', queue: 'orange', admin: 'blue'};
+  const flat = [];
+  (function walk(o, p) {
+    for (const [k, v] of Object.entries(o)) {
+      const path = p ? p + '.' + k : k;
+      if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, path); else flat.push(path);
+    }
+  })(cfg, '');
+  const st = {q: ''};
+  const list = h('div');
+  const draw = () => {
+    list.innerHTML = '';
+    const q = st.q.toLowerCase();
+    const groups = {};
+    flat.filter(p => p.toLowerCase().includes(q) || String(getP(cfg, p)).toLowerCase().includes(q))
+      .forEach(p => { const g = p.split('.')[0]; (groups[g] = groups[g] || []).push(p); });
+    if (!Object.keys(groups).length) list.append(panel(null, null, h('p', {class: 'empty'}, 'No message contains “' + st.q + '”.')));
+    for (const [g, paths] of Object.entries(groups)) {
+      const p = stripPanel(COL[g] || 'green', GROUPS[g] || g);
+      const inner = p.querySelector('.inner');
+      for (const path of paths.slice(0, 80)) {
+        const v = getP(cfg, path);
+        const label = path.split('.').slice(1).join('.') || path;
+        if (Array.isArray(v)) {
+          const s = {t: v.join('\n')};
+          inner.append(h('div', {style: 'margin-bottom:16px'}, field(s, 't', {type: 'mmarea', label, rows: Math.min(10, v.length + 1), onChange: x => setP(cfg, path, x.split('\n'))})));
+        } else {
+          inner.append(h('div', {style: 'margin-bottom:16px'}, field(cfg, path, {type: 'mm', label})));
+        }
+      }
+      list.append(p);
+    }
+  };
+  draw();
+  return h('div',
+    h('div', {style: 'max-width:460px;margin:0 auto 24px'}, h('input', {type: 'text', placeholder: 'Search in message text', 'aria-label': 'Search messages', oninput: debounce(e => { st.q = e.target.value; draw(); }, 200)})),
+    list,
+    saveBar(() => act(api('PUT', '/config/messages', cfg), 'Messages saved')));
+};
+
+/* ---------- ustawienia ---------- */
+function toLocalInput(ms) {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000);
+  return d.toISOString().slice(0, 16);
+}
+function planBox() {
+  const box = h('div');
+  const form = {start: toLocalInput(Date.now() + 30 * 60000), end: '', reason: ''};
+  let st = null, timer = null;
+  const draw = () => {
+    box.innerHTML = '';
+    const now = Date.now();
+    let tile;
+    if (st.enabled) {
+      tile = h('div', {class: 'tile red', style: 'margin-bottom:20px'}, block(),
+        h('div', {class: 'countdown'}, 'MAINTENANCE ON'),
+        h('p', null, st.end ? 'The server opens by itself ' + fmtDate(st.end) + ' (in ' + fmtDuration(st.end - now) + ').' : 'Only people on the list below can join. You end it manually.'),
+        h('div', {class: 'row'}, h('button', {class: 'btn', onclick: async () => { st = await act(api('POST', '/maintenance/now', {on: false}), 'Maintenance over — the server is open'); draw(); }}, 'End maintenance now')));
+    } else if (st.start) {
+      const left = st.start - now;
+      const s = Math.max(0, Math.floor(left / 1000));
+      const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+      tile = h('div', {class: 'tile orange', style: 'margin-bottom:20px'}, block(),
+        h('div', {class: 'countdown'}, (hh ? hh + ':' : '') + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0')),
+        h('p', null, 'Until maintenance — starts ' + fmtDate(st.start) + (st.end ? ', ends ' + fmtDate(st.end) : ', with no set end') + (st.reason ? '. Reason: ' + st.reason : '') + '. Players get a countdown in chat, and during the last 10 minutes also on a boss bar.'),
+        h('div', {class: 'row'}, h('button', {class: 'btn', onclick: () => confirmBox('Cancel the scheduled maintenance? Players will be told in chat.', 'Cancel maintenance', async () => { st = await act(api('POST', '/maintenance/cancel', {}), 'Maintenance cancelled'); draw(); })}, 'Cancel maintenance')));
+    } else {
+      tile = h('div', {class: 'tile green', style: 'margin-bottom:20px'}, block(),
+        h('div', {class: 'countdown'}, 'SERVER OPEN'),
+        h('p', null, 'No maintenance is scheduled.'));
+    }
+    box.append(tile);
+    if (!st.enabled) {
+      box.append(grid('c3',
+        field(form, 'start', {label: 'Start'}),
+        field(form, 'end', {label: 'End (optional)'}),
+        field(form, 'reason', {label: 'Reason for players', placeholder: 'Server update'})),
+        h('div', {class: 'row', style: 'margin-top:14px'},
+          h('button', {class: 'btn orange', onclick: async () => {
+            const start = form.start ? new Date(form.start).getTime() : 0;
+            const end = form.end ? new Date(form.end).getTime() : 0;
+            st = await act(api('POST', '/maintenance/schedule', {start, end, reason: form.reason}), 'Maintenance scheduled for ' + fmtDate(start));
+            draw();
+          }}, st.start ? 'Change the plan' : 'Schedule maintenance'),
+          h('button', {class: 'btn red', onclick: () => confirmBox('Start maintenance right now? Players without the permission will be disconnected.', 'Turn on now', async () => { st = await act(api('POST', '/maintenance/now', {on: true}), 'Maintenance on'); draw(); })}, 'Start maintenance now')));
+      // pola daty jako datetime-local
+      box.querySelectorAll('.grid input[type=text]').forEach((inp, i) => { if (i < 2) inp.type = 'datetime-local'; });
+    }
+  };
+  (async () => {
+    st = await api('GET', '/maintenance');
+    if (st.start) form.start = toLocalInput(st.start);
+    if (st.end) form.end = toLocalInput(st.end);
+    if (st.reason) form.reason = st.reason;
+    draw();
+    timer = setInterval(() => {
+      if (!document.body.contains(box)) { clearInterval(timer); return; }
+      if (document.activeElement && box.contains(document.activeElement)) return;
+      if (st.start && st.start - Date.now() < -1500) api('GET', '/maintenance').then(x => { st = x; draw(); }).catch(() => {});
+      else draw();
+    }, 1000);
+  })();
+  return box;
+}
+
+VIEWS.settings = async () => {
+  const cfg = await api('GET', '/config/config');
+  const pw = {current: '', next: '', next2: ''};
+  return h('div',
+    stripPanel('red', 'Schedule maintenance', 'Set a time and the proxy warns players, starts the maintenance and — if you give an end — ends it by itself.', planBox()),
+    stripPanel('orange', 'Maintenance — look and exceptions', 'Only people on the list or with the permission can join. Others see the screen below.',
+      grid('c2',
+        field(cfg, 'maintenance.motd.line1', {type: 'mm', label: 'MOTD, first line'}),
+        field(cfg, 'maintenance.motd.line2', {type: 'mm', label: 'MOTD, second line'}),
+        field(cfg, 'maintenance.version-text', {type: 'mm', label: 'Text instead of the player count'}),
+        field(cfg, 'maintenance.kick-message', {type: 'mmarea', label: 'Disconnect screen', rows: 3})),
+      h('div', {class: 'gap'}),
+      grid('c2',
+        field(cfg, 'maintenance.allowed-players', {type: 'list', label: 'Can join'}),
+        field(cfg, 'maintenance.bypass-permission', {label: 'Or with the permission', code: true}))),
+    stripPanel('blue', 'Panel', 'Address, port and HTTPS changes take effect after a proxy restart.', grid('c3',
+      field(cfg, 'panel.host', {label: 'Listen on', code: true}),
+      field(cfg, 'panel.port', {type: 'number', label: 'Port'}),
+      field(cfg, 'panel.path', {label: 'Path', code: true}),
+      field(cfg, 'panel.public-url', {label: 'Address shown in the console', placeholder: 'detect automatically', code: true}),
+      field(cfg, 'panel.session-hours', {type: 'number', label: 'Sign out after (h)'}),
+      h('div', {class: 'field'}, h('label', null, 'Password'), field(cfg, 'panel.new-password-every-start', {type: 'bool', label: 'New on every restart', help: 'Turn off if you want a fixed password.'})),
+      h('div', {class: 'field'}, h('label', null, 'HTTPS'), field(cfg, 'panel.https.enabled', {type: 'bool', label: 'On'}), field(cfg, 'panel.https.auto-generate', {type: 'bool', label: 'Generate a certificate automatically'})))),
+    saveBar(() => act(api('PUT', '/config/config', cfg), 'Settings saved')),
+    stripPanel('green', 'Panel password', 'All other sessions will be signed out. If the password changes on restart, the one set here works until the next restart.', grid('c3',
+      field(pw, 'current', {label: 'Current password', password: true}),
+      field(pw, 'next', {label: 'New password (min. 8 characters)', password: true}),
+      field(pw, 'next2', {label: 'New password again', password: true})),
+      h('div', {class: 'row end', style: 'margin-top:16px'}, h('button', {class: 'btn', onclick: () => {
+        if (pw.next !== pw.next2) { toast('The new passwords don’t match.', true); return; }
+        act(api('POST', '/password', {current: pw.current, next: pw.next}), 'Password changed');
+      }}, 'Change password'))));
+};
+
+/* ---------- profil gracza ---------- */
+function fmtDuration(ms) {
+  if (!ms || ms < 0) return '0 min';
+  const m = Math.floor(ms / 60000), hrs = Math.floor(m / 60), d = Math.floor(hrs / 24);
+  if (d > 0) return d + ' d ' + (hrs % 24) + ' h';
+  if (hrs > 0) return hrs + ' h ' + (m % 60) + ' min';
+  return m + ' min';
+}
+function punishModal(type, name, after) {
+  const st = {duration: type === 'KICK' ? '' : '', reason: ''};
+  const title = {BAN: 'Ban ', IPBAN: 'Ban the IP of ', MUTE: 'Mute ', KICK: 'Kick '}[type] + name;
+  modal(title, h('div', {class: 'grid'},
+    type !== 'KICK' ? field(st, 'duration', {label: 'Time', placeholder: 'permanent (or 30m, 2h, 7d)', code: true}) : null,
+    field(st, 'reason', {label: 'Reason', placeholder: 'Breaking the rules'})), type === 'MUTE' ? 'Mute' : type === 'KICK' ? 'Kick' : 'Ban',
+    async () => { await act(api('POST', '/punishments', {type, target: name, duration: st.duration, reason: st.reason}), 'Punishment given to ' + name); after && after(); }, true);
+}
+
+VIEWS.profile = async (arg) => {
+  const wrap = h('div');
+  const search = {q: arg || ''};
+  wrap.append(h('div', {class: 'row', style: 'justify-content:center;margin-bottom:24px'},
+    h('input', {type: 'text', placeholder: 'Type a player nickname and press Enter', value: search.q, style: 'max-width:380px', 'aria-label': 'Player nickname',
+      onkeydown: e => { if (e.key === 'Enter' && e.target.value.trim()) location.hash = 'profile/' + encodeURIComponent(e.target.value.trim()); }})));
+  if (!arg) {
+    wrap.append(panel(null, null, h('p', {class: 'empty'}, 'Type a nickname above or click a player’s nickname in any table of the panel.')));
+    return wrap;
+  }
+  const body = h('div');
+  wrap.append(body);
+  try { await loadCache(); } catch (e) {}
+  const draw = async () => {
+    const d = await api('GET', '/profile?name=' + encodeURIComponent(arg));
+    const a = d.account, o = d.online;
+    body.innerHTML = '';
+    const head = h('div', {class: 'head8', role: 'img', 'aria-label': 'Face from the skin of ' + d.name}, d.head.map(c => h('i', {style: 'background:' + c})));
+    const color = d.banned ? 'red' : o ? 'green' : 'blue';
+    const reload = () => draw();
+    const actions = h('div', {class: 'row'},
+      o ? h('button', {class: 'btn', onclick: () => sendModal(d.name)}, 'Move') : null,
+      o ? h('button', {class: 'btn', onclick: () => msgModal(d.name)}, 'Message') : null,
+      o ? h('button', {class: 'btn', onclick: () => punishModal('KICK', d.name, reload)}, 'Kick') : null,
+      d.muted ? null : h('button', {class: 'btn', onclick: () => punishModal('MUTE', d.name, reload)}, 'Mute'),
+      d.banned ? null : h('button', {class: 'btn', onclick: () => punishModal('BAN', d.name, reload)}, 'Ban'),
+      d.banned ? null : h('button', {class: 'btn', onclick: () => punishModal('IPBAN', d.name, reload)}, 'IP ban'));
+    body.append(h('div', {class: 'tile ' + color, style: 'margin-bottom:24px'},
+      h('div', {class: 'profile-top'}, head,
+        h('div', {class: 'who'},
+          h('div', {class: 'pname'}, d.name),
+          h('div', {class: 'badges'},
+            o ? h('span', {class: 'badge'}, 'online' + (o.server ? ' · ' + o.server : '')) : h('span', {class: 'badge'}, a && a.lastQuit ? 'offline · last seen ' + fmtDate(a.lastQuit) : 'offline'),
+            a ? h('span', {class: 'badge'}, a.premium ? 'premium' : 'non-premium') : h('span', {class: 'badge'}, 'no account'),
+            o && !o.authenticated ? h('span', {class: 'badge'}, 'hasn’t logged in yet') : null,
+            o && o.queue ? h('span', {class: 'badge'}, 'queue ' + o.queue + ', place ' + o.position) : null,
+            d.banned ? h('span', {class: 'badge'}, 'banned') : null,
+            d.muted ? h('span', {class: 'badge'}, 'muted') : null,
+            d.whitelisted ? h('span', {class: 'badge'}, 'on the whitelist') : null),
+          actions))));
+
+    const stat = (k, v) => h('div', null, h('div', {class: 'k'}, k), h('div', {class: 'v'}, v ?? '—'));
+    body.append(h('div', {class: 'stats'},
+      stat('Play time', fmtDuration(d.playtime)),
+      stat('Joins', a ? a.joins : '—'),
+      stat('First join', a ? fmtDate(a.registeredAt) : '—'),
+      stat(o ? 'This session' : 'Last seen', o ? fmtDuration(o.session) : a ? fmtDate(a.lastQuit || a.lastLogin) : '—'),
+      stat('Version', o ? o.version : a && a.lastVersion),
+      stat('Client', o ? o.client : a && a.lastClient),
+      stat(o ? 'Server' : 'Last server', o ? o.server : a && a.lastServer),
+      stat('Ping', o ? o.ping + ' ms' : '—')));
+
+    const ips = a && a.ipHistory ? a.ipHistory : (o && o.ip ? [o.ip] : []);
+    body.append(grid('c2',
+      stripPanel('blue', 'IP addresses', 'Newest on top.', ips.length ? h('table', null, h('tbody', null, ips.map((ip, i) => h('tr', null,
+        h('td', {class: 'code'}, ip), h('td', {class: 'muted'}, i === 0 ? 'latest' : ''),
+        h('td', null, h('div', {class: 'row end'}, h('button', {class: 'btn sm', onclick: () => punishModal('IPBAN', ip, reload)}, 'IP ban'))))))) : h('p', {class: 'empty'}, 'No saved addresses.')),
+      stripPanel('orange', 'Alt accounts', 'Other accounts playing from the same addresses.', d.alts.length ? h('table', null, h('tbody', null, d.alts.map(x => h('tr', null,
+        h('td', null, nickLink(x.name)), h('td', {class: 'code muted'}, x.ip),
+        h('td', null, x.banned ? h('span', {class: 'badge red'}, 'banned') : x.online ? h('span', {class: 'state on'}, 'online') : null))))) : h('p', {class: 'empty'}, 'No other accounts found.'))));
+
+    const TL = {BAN: 'ban', MUTE: 'mute', KICK: 'kick'};
+    body.append(stripPanel('red', 'Punishments', null, d.punishments.length ? h('div', {class: 'scroll'}, h('table', null,
+      h('thead', null, h('tr', null, ['#', 'Punishment', 'Reason', 'Given by', 'When', 'State', ''].map(x => h('th', null, x)))),
+      h('tbody', null, d.punishments.map(p => h('tr', null,
+        h('td', {class: 'muted'}, p.id),
+        h('td', null, h('span', {class: 'badge ' + (p.type === 'BAN' ? 'red' : p.type === 'MUTE' ? 'orange' : '')}, TL[p.type] + (p.ip ? ' on IP' : ''))),
+        h('td', null, p.reason), h('td', {class: 'muted'}, p.operator), h('td', {class: 'muted'}, fmtDate(p.created)),
+        h('td', null, p.type === 'KICK' ? '—' : p.revoked ? h('span', {class: 'muted'}, 'removed') : p.active ? (p.expires === 0 ? h('b', null, 'permanent') : 'until ' + fmtDate(p.expires)) : h('span', {class: 'muted'}, 'expired')),
+        h('td', null, p.active ? h('button', {class: 'btn sm', onclick: () => confirmBox('Remove punishment #' + p.id + '?', 'Remove punishment', async () => { await act(api('POST', '/punishments/revoke', {id: p.id}), 'Punishment removed'); reload(); })}, 'Remove') : null)))))) :
+      h('p', {class: 'empty'}, d.name + ' has no punishments.')));
+
+    if (a) body.append(stripPanel('green', 'Account', null, h('div', {class: 'row'},
+      h('button', {class: 'btn', onclick: async () => { await act(api('POST', '/accounts/premium', {name: d.name, premium: !a.premium}), d.name + ': ' + (a.premium ? 'non-premium' : 'premium')); reload(); }}, a.premium ? 'Switch to non-premium' : 'Switch to premium'),
+      h('button', {class: 'btn', onclick: () => { const s = {pw: ''}; modal('New password for ' + d.name, field(s, 'pw', {label: 'Password', password: true}), 'Set password', async () => { await act(api('POST', '/accounts/password', {name: d.name, password: s.pw}), 'Password set'); }); }}, 'Set password'),
+      h('button', {class: 'btn red', onclick: () => confirmBox('Delete the account ' + d.name + '? They will register again the next time they join.', 'Delete account', async () => { await act(api('POST', '/accounts/delete', {name: d.name}), 'Account deleted'); reload(); })}, 'Delete account'),
+      h('span', {class: 'grow'}),
+      h('span', {class: 'muted', style: 'font-size:13px'}, 'Registered from IP ' + (a.registerIp || '—') + (a.premiumUuid ? ' · UUID ' + a.premiumUuid : '')))));
+  };
+  try { await draw(); } catch (e) { body.append(panel(null, null, h('p', {class: 'empty'}, e.message))); }
+  refreshTimer = setInterval(() => { if (current === 'profile' && !document.hidden && $('#modal').classList.contains('hidden') && !document.activeElement.matches('input,textarea')) draw().catch(() => {}); }, 10000);
+  return wrap;
+};
+
+/* ---------- limbo ---------- */
+VIEWS.limbo = async () => {
+  const [cfg, st] = await Promise.all([api('GET', '/config/limbo'), api('GET', '/limbo')]);
+  const statusTile = h('div', {class: 'tile ' + (st.running ? 'green' : st.enabled ? 'red' : 'blue'), style: 'margin-bottom:24px'}, block(),
+    h('h3', null, st.running ? 'Limbo is running' : st.enabled ? 'Limbo didn’t start' : 'Limbo disabled'),
+    h('p', null, st.running
+      ? 'Server ' + st.server + ' na 127.0.0.1:' + st.port + ' — waiting in it now: ' + st.connections + (st.connections === 1 ? ' player.' : ' players.')
+      : st.enabled ? ('Error: ' + (st.error || 'unknown') + '. Check the proxy console.')
+      : 'The proxy uses the limbo server from velocity.toml or from the Servers tab.'));
+  return h('div', statusTile,
+    stripPanel('green', 'Built-in limbo', 'Runs in the same process as the proxy, on a port only visible locally. You don’t need a separate NanoLimbo.', grid('c3',
+      h('div', {class: 'field'}, h('label', null, 'Status'), field(cfg, 'enabled', {type: 'bool', label: 'On'})),
+      field(cfg, 'dimension', {type: 'select', label: 'World', options: ['THE_END', 'OVERWORLD', 'THE_NETHER'], labels: {THE_END: 'End (dark sky)', OVERWORLD: 'Overworld', THE_NETHER: 'Nether'}}),
+      field(cfg, 'game-mode', {type: 'select', label: 'Game mode', options: ['3', '2', '0', '1'], labels: {'3': 'Spectator (no health bar)', '2': 'Adventure', '0': 'Survival', '1': 'Creative'}, onChange: v => cfg['game-mode'] = Number(v)}),
+      field(cfg, 'port', {type: 'number', label: 'Port (0 = any free one)'}),
+      field(cfg, 'max-players', {type: 'number', label: 'Player limit (-1 = none)'}),
+      field(cfg, 'brand', {type: 'mm', label: 'Server name under F3'}))),
+    stripPanel('blue', 'Player list (TAB)', null, grid('c2',
+      field(cfg, 'tab.header', {type: 'mm', label: 'Header'}),
+      field(cfg, 'tab.footer', {type: 'mm', label: 'Footer'}),
+      field(cfg, 'player-list.name', {label: 'Name on the list'}),
+      h('div', {class: 'field'}, h('label', null, 'Visibility'), field(cfg, 'tab.enabled', {type: 'bool', label: 'Header and footer'}), field(cfg, 'player-list.enabled', {type: 'bool', label: 'Player on the list'})))),
+    stripPanel('orange', 'First-join captcha', 'A new non-premium player must type /captcha <code> from the screen before registering. Premium and registered players never see it.', grid('c3',
+      h('div', {class: 'field'}, h('label', null, 'Status'), field(cfg, 'first-join-captcha.enabled', {type: 'bool', label: 'Enabled'})),
+      field(cfg, 'first-join-captcha.timeout-seconds', {type: 'number', label: 'Time to type it (s)'}),
+      field(cfg, 'first-join-captcha.attempts', {type: 'number', label: 'Attempts'}))),
+    saveBar(async () => { await act(api('PUT', '/config/limbo', cfg), 'Limbo saved and restarted'); go(); }, 'Save and restart limbo'));
+};
+
+/* ---------- antybot ---------- */
+VIEWS.antibot = async () => {
+  const cfg = await api('GET', '/config/antibot');
+  const wrap = h('div');
+  const live = h('div');
+  const MODES = ['OFF', 'ATTACK', 'ALWAYS'];
+  const ML = {OFF: 'Off', ATTACK: 'Only during an attack', ALWAYS: 'Always'};
+  const REASONS = {'ip-zablokowane': 'blocked IPs', 'limit-ip': 'too many connections from IP', 'nick': 'bad nickname', 'brak-pingu': 'no list ping', 'vpn': 'VPN / proxy', 'online-ip': 'too many accounts from IP', 'captcha': 'wrong code', 'weryfikacja': 'failed check in the void'};
+
+  const drawLive = async () => {
+    const s = await api('GET', '/antibot');
+    const max = Math.max(5, ...s.history, cfg['attack-mode']?.['joins-per-second'] || 15);
+    const bars = h('div', {style: 'display:flex;align-items:flex-end;gap:2px;height:90px;margin:14px 0 4px'},
+      s.history.map(v => h('div', {title: v + ' conn./s', style: 'flex:1;min-width:2px;height:' + Math.max(2, v / max * 100) + '%;background:' + (v >= (cfg['attack-mode']?.['joins-per-second'] || 15) ? 'var(--red)' : 'rgba(255,255,255,.85)')})));
+    live.innerHTML = '';
+    live.append(h('div', {class: 'tile ' + (s.attack ? 'red' : 'green'), style: 'margin-bottom:24px'}, block(),
+      h('div', {class: 'row', style: 'align-items:flex-end;gap:28px'},
+        h('div', null, h('div', {class: 'big'}, s.cps), h('h3', null, 'connections / s')),
+        h('div', {style: 'font-weight:500'},
+          h('div', null, s.attack ? 'Under attack' + (s.manualAttack ? ' (turned on manually)' : ' — still ' + s.attackSecondsLeft + 's') : 'Calm'),
+          h('div', null, 'Peak: ' + s.peakCps + ' conn./s'),
+          h('div', null, 'Blocked: ' + s.totalBlocked + ' of ' + s.totalConnections + ' connections'),
+          h('div', null, 'Trusted IPs (after captcha): ' + s.verified)),
+        h('span', {class: 'grow'}),
+        h('button', {class: 'btn', onclick: async () => { await act(api('POST', '/antibot/attack', {on: !s.manualAttack}), s.manualAttack ? 'Attack mode off' : 'Attack mode on'); drawLive(); }}, s.manualAttack ? 'Turn attack mode off' : 'Turn attack mode on manually')),
+      bars, h('p', {style: 'margin:0;font-size:13px'}, 'The last 2 minutes, every second.')));
+    const reasons = Object.entries(s.reasons);
+    live.append(grid('c2',
+      panel('Block reasons', null, reasons.length ? h('table', null, h('tbody', null, reasons.sort((a, b) => b[1] - a[1]).map(([k, v]) => h('tr', null, h('td', null, REASONS[k] || k), h('td', null, h('b', null, v)))))) : h('p', {class: 'empty'}, 'Nobody has been blocked yet.')),
+      panel('Blocked addresses', null, s.blocked.length ? h('table', null, h('tbody', null, s.blocked.map(b => h('tr', null,
+        h('td', {class: 'code'}, b.ip), h('td', {class: 'muted'}, b.reason), h('td', null, b.secondsLeft + 's'),
+        h('td', null, h('button', {class: 'btn sm', onclick: async () => { await act(api('POST', '/antibot/unblock', {ip: b.ip}), 'Unblocked ' + b.ip); drawLive(); }}, 'Unblock')))))) : h('p', {class: 'empty'}, 'No address is blocked right now.'))));
+  };
+
+  wrap.append(live);
+  wrap.append(
+    stripPanel('orange', 'When to treat it as an attack', null, grid('c3',
+      h('div', {class: 'field'}, h('label', null, 'Antibot'), field(cfg, 'enabled', {type: 'bool', label: 'Enabled'})),
+      field(cfg, 'attack-mode.joins-per-second', {type: 'number', label: 'Threshold: connections per second'}),
+      field(cfg, 'attack-mode.duration-seconds', {type: 'number', label: 'Attack mode lasts (s)'}))),
+    stripPanel('blue', 'Connection limits', null, grid('c3',
+      field(cfg, 'connections.per-ip-per-minute', {type: 'number', label: 'Joins from one IP per minute'}),
+      field(cfg, 'connections.max-online-per-ip', {type: 'number', label: 'Players online from one IP'}),
+      field(cfg, 'connections.block-seconds', {type: 'number', label: 'IP block after exceeding (s)'}))),
+    stripPanel('green', 'Player verification', 'The player lands in the limbo void before getting /register or /login. AUTO: a few seconds of countdown with the ping on the bar and a client check. CODE: typing a 4-digit code with /captcha. List ping: requires refreshing the server list before joining.', grid('c3',
+      field(cfg, 'captcha.mode', {type: 'select', label: 'Check in the void', options: MODES, labels: ML}),
+      field(cfg, 'captcha.type', {type: 'select', label: 'Type', options: ['AUTO', 'CODE'], labels: {AUTO: 'AUTO — countdown in the void', CODE: 'CODE — /captcha 1234'}}),
+      field(cfg, 'captcha.auto-seconds', {type: 'number', label: 'AUTO: seconds'}),
+      h('div', {class: 'field'}, h('label', null, 'AUTO: check'), field(cfg, 'captcha.require-brand', {type: 'bool', label: 'Client brand'}), field(cfg, 'captcha.require-ping', {type: 'bool', label: 'Ping answer'})),
+      field(cfg, 'captcha.timeout-seconds', {type: 'number', label: 'CODE: time to type it (s)'}),
+      field(cfg, 'captcha.attempts', {type: 'number', label: 'CODE: attempts'}),
+      field(cfg, 'captcha.remember-hours', {type: 'number', label: 'Trust IP for (h)'}),
+      h('div', {class: 'field'}, h('label', null, 'Premium'), field(cfg, 'captcha.skip-premium', {type: 'bool', label: 'No captcha for premium'})),
+      field(cfg, 'ping-check.mode', {type: 'select', label: 'Require a list ping', options: MODES, labels: ML})),
+      h('div', {class: 'row', style: 'margin-top:14px'}, h('button', {class: 'btn sm', onclick: () => confirmBox('Clear the trusted IP list? Everyone will go through the captcha again.', 'Clear', async () => { await act(api('POST', '/antibot/clear-verified', {}), 'Trusted IP list cleared'); })}, 'Clear trusted IPs'))),
+    stripPanel('orange', 'VPN and proxy', 'Checks the address with an external API. proxycheck.io: 1000 free queries a day (more with a key). ip-api.com: no key, non-commercial use only.', grid('c3',
+      h('div', {class: 'field'}, h('label', null, 'VPN block'), field(cfg, 'vpn.enabled', {type: 'bool', label: 'Enabled'})),
+      field(cfg, 'vpn.mode', {type: 'select', label: 'When to check', options: MODES.slice(1), labels: ML}),
+      field(cfg, 'vpn.provider', {type: 'select', label: 'Provider', options: ['PROXYCHECK', 'IPAPI'], labels: {PROXYCHECK: 'proxycheck.io', IPAPI: 'ip-api.com'}}),
+      field(cfg, 'vpn.api-key', {label: 'API key (optional)', code: true, password: true}),
+      field(cfg, 'vpn.cache-hours', {type: 'number', label: 'Remember the result (h)'}),
+      h('div', {class: 'field'}, h('label', null, 'Hosting'), field(cfg, 'vpn.block-hosting', {type: 'bool', label: 'Block data centers'})))),
+    stripPanel('blue', 'Nicknames and exceptions', null, grid('c2',
+      field(cfg, 'names.blocked-patterns', {type: 'list', label: 'Blocked nicknames (regular expressions)', placeholder: 'e.g. (?i)^bot.*'}),
+      field(cfg, 'whitelist-ips', {type: 'list', label: 'IP addresses not checked'}))),
+    saveBar(() => act(api('PUT', '/config/antibot', cfg), 'Antibot settings saved')));
+  await drawLive();
+  refreshTimer = setInterval(() => { if (current === 'antibot' && !document.hidden) drawLive().catch(() => {}); }, 2000);
+  return wrap;
+};
+
+/* ---------- kary ---------- */
+VIEWS.punish = async () => {
+  const wrap = h('div'), list = h('div');
+  const st = {q: '', active: true, type: ''};
+  const TL = {BAN: 'ban', MUTE: 'mute', KICK: 'kick'};
+  const form = {type: 'BAN', target: '', duration: '', reason: ''};
+  const draw = async () => {
+    const r = await api('GET', '/punishments?q=' + encodeURIComponent(st.q) + '&active=' + (st.active ? 1 : 0) + '&type=' + st.type);
+    list.innerHTML = '';
+    list.append(h('div', {class: 'row', style: 'margin-bottom:14px;gap:16px'},
+      h('span', {class: 'badge red'}, r.activeBans + ' active bans'), h('span', {class: 'badge orange'}, r.activeMutes + ' mutes')),
+      r.items.length ? h('div', {class: 'scroll'}, h('table', null,
+        h('thead', null, h('tr', null, ['#', 'Player', 'Punishment', 'Reason', 'Given by', 'When', 'Expires', ''].map(x => h('th', null, x)))),
+        h('tbody', null, r.items.map(p => h('tr', null,
+          h('td', {class: 'muted'}, p.id),
+          h('td', null, p.target ? nickLink(p.target) : h('b', null, '—'), p.ip ? h('div', {class: 'code muted', style: 'font-size:12.5px'}, 'IP ' + p.ip) : null),
+          h('td', null, h('span', {class: 'badge ' + (p.type === 'BAN' ? 'red' : p.type === 'MUTE' ? 'orange' : '')}, TL[p.type] + (p.ip ? ' on IP' : ''))),
+          h('td', null, p.reason), h('td', {class: 'muted'}, p.operator), h('td', {class: 'muted'}, fmtDate(p.created)),
+          h('td', null, p.type === 'KICK' ? '—' : p.revoked ? h('span', {class: 'muted'}, 'removed (' + (p.revokedBy || '?') + ')') : !p.active ? h('span', {class: 'muted'}, 'expired') : p.expires === 0 ? h('b', null, 'permanent') : fmtDate(p.expires)),
+          h('td', null, p.active ? h('button', {class: 'btn sm', onclick: () => confirmBox('Remove punishment #' + p.id + ' to player ' + (p.target || p.ip) + '?', 'Remove punishment', async () => { await act(api('POST', '/punishments/revoke', {id: p.id}), 'Punishment removed'); draw(); })}, 'Remove') : null)))))) :
+      h('p', {class: 'empty'}, st.q ? 'Nothing matches “' + st.q + '”.' : st.active ? 'Nobody has an active punishment right now.' : 'No punishments.'));
+  };
+  const search = debounce(draw, 250);
+  wrap.append(
+    stripPanel('red', 'Punish', 'Time: 30m, 2h, 7d, 1d12h. Empty = permanent. An IP ban blocks every account from that address.', grid('c3',
+      field(form, 'type', {type: 'select', label: 'Punishment', options: ['BAN', 'IPBAN', 'MUTE', 'KICK'], labels: {BAN: 'Ban', IPBAN: 'IP ban', MUTE: 'Mute', KICK: 'Kick'}}),
+      field(form, 'target', {label: 'Player nickname (or IP)', code: true}),
+      field(form, 'duration', {label: 'Time', placeholder: 'permanent', code: true}),
+      h('div', {style: 'grid-column:1/3'}, field(form, 'reason', {label: 'Reason', placeholder: 'Breaking the rules'})),
+      h('div', {style: 'align-self:end'}, h('button', {class: 'btn red', onclick: async () => {
+        await act(api('POST', '/punishments', form), 'Punishment given to ' + form.target);
+        draw();
+      }}, 'Punish')))),
+    panel(null, null,
+      h('div', {class: 'row', style: 'gap:16px;margin-bottom:16px'},
+        h('input', {type: 'text', placeholder: 'Search: nickname, IP, reason, given by', style: 'max-width:360px', 'aria-label': 'Search punishments', oninput: e => { st.q = e.target.value; search(); }}),
+        h('select', {style: 'width:auto', 'aria-label': 'Punishment type', onchange: e => { st.type = e.target.value; draw(); }},
+          h('option', {value: ''}, 'All types'), h('option', {value: 'BAN'}, 'Bans'), h('option', {value: 'MUTE'}, 'Mutes'), h('option', {value: 'KICK'}, 'Kicks')),
+        field(st, 'active', {type: 'bool', label: 'Active only', onChange: () => draw()})),
+      list));
+  await draw();
+  return wrap;
+};
+
+/* ================= start ================= */
+function showLogin() { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); clearInterval(refreshTimer); setTimeout(() => $('#pw').focus(), 50); }
+function showApp() { $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); buildNav(); go(); }
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  try { await api('POST', '/login', {password: $('#pw').value}); $('#pw').value = ''; showApp(); }
+  catch (err) { $('#loginErr').textContent = err.message; }
+});
+$('#logoutBtn').addEventListener('click', async () => { try { await api('POST', '/logout'); } catch (e) {} showLogin(); });
+$('#reloadBtn').addEventListener('click', async () => { await act(api('POST', '/reload'), 'Files reloaded'); go(); });
+window.addEventListener('hashchange', () => { if (!$('#app').classList.contains('hidden')) go(); });
+
+(async () => {
+  try { await api('GET', '/me'); showApp(); } catch (e) { showLogin(); }
+})();
+</script>
+</body>
+</html>

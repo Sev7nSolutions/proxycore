@@ -1,0 +1,8 @@
+# MineVelocity by sev7ndev — whitelista
+
+enabled: false
+# Wyrzuć graczy spoza listy przy włączeniu whitelisty / przeładowaniu
+kick-unlisted-on-enable: true
+bypass-permission: "proxycore.whitelist.bypass"
+kick-message: "<gradient:#ff5f6d:#ffc371><bold>WHITELISTA</bold></gradient><newline><newline><gray>Nie ma Cię na liście graczy, <white>{player}</white>.<newline><gray>Zgłoś się do administracji na discordzie."
+players: []

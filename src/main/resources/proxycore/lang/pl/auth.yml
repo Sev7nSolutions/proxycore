@@ -1,0 +1,64 @@
+# MineVelocity by sev7ndev — logowanie premium / non-premium
+
+# Serwer, na którym gracze się logują i czekają w kolejce (np. NanoLimbo).
+limbo-server: "limbo"
+
+# Dozwolone nicki.
+name-regex: "^[a-zA-Z0-9_]{3,16}$"
+
+premium:
+  # AUTO         — premium wykrywane przez API, reszta loguje się hasłem
+  # OFFLINE_ONLY — wszyscy logują się hasłem
+  # ONLINE_ONLY  — tylko konta premium
+  mode: AUTO
+  # Czy nowe konta automatycznie wykrywać jako premium (false = premium tylko po /premium).
+  auto-detect: true
+  # Providery API Mojangu — odpytywane w tej kolejności (jeśli jeden padnie, pytamy następny).
+  # MOJANG, MINECRAFT_SERVICES, MINETOOLS, ASHCON, PLAYERDB, CUSTOM
+  providers:
+    - MOJANG
+    - MINETOOLS
+    - ASHCON
+  # Dla providera CUSTOM: 200 = premium, 204/404 = brak konta. {name} = nick.
+  custom-url: "https://api.example.com/profile/{name}"
+  timeout-ms: 3000
+  cache-minutes: 30
+  # Co zrobić gdy żadne API nie odpowie: OFFLINE (wpuść jako non-premium) / DENY (odrzuć)
+  on-api-error: OFFLINE
+  # UUID graczy premium: ONLINE (oryginalne z Mojang) / OFFLINE (jak non-premium)
+  uuid-mode: ONLINE
+
+login:
+  timeout-seconds: 60
+  max-attempts: 3
+  reminder-interval-seconds: 10
+  bossbar: true
+  # Po poprawnym haśle: tyle ms „weryfikacji antybota”, potem ptaszek ✔ (0 = od razu)
+  confirm-delay-ms: 1000
+
+register:
+  min-length: 5
+  max-length: 32
+  max-accounts-per-ip: 3
+  blocked-passwords:
+    - "haslo"
+    - "haslo123"
+    - "12345"
+    - "123456"
+    - "qwerty"
+    - "password"
+    - "minecraft"
+
+# Ponowne wejście z tego samego IP w ciągu X minut bez wpisywania hasła.
+session:
+  enabled: true
+  minutes: 30
+
+# Komendy dostępne przed zalogowaniem.
+allowed-commands:
+  - login
+  - l
+  - zaloguj
+  - register
+  - reg
+  - zarejestruj

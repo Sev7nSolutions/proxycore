@@ -1,0 +1,30 @@
+# MineVelocity by sev7ndev — built-in limbo
+# An empty world for logging in and waiting in queues, running in the same process as the proxy.
+# No separate NanoLimbo needed. Server name = auth.yml → limbo-server.
+
+enabled: true
+# 0 = any free port (127.0.0.1 only, not reachable from outside)
+port: 0
+# OVERWORLD, THE_NETHER, THE_END
+dimension: THE_END
+# 0 survival (falling in the void, hearts visible), 1 creative, 2 adventure, 3 spectator (no health bar)
+game-mode: 0
+# -1 = no limit
+max-players: -1
+brand: "<gradient:#7CFF6B:#2ECC71>MineVelocity</gradient>"
+player-list:
+  enabled: true
+  name: "Login"
+tab:
+  enabled: true
+  header: "<newline><gradient:#7CFF6B:#2ECC71><bold>YOURSERVER.NET</bold></gradient><newline>"
+  footer: "<newline><gray>Log in to play<newline>"
+# First-join captcha: a new non-premium player must type /captcha <code>
+# before they can register. Premium and registered players never see it.
+first-join-captcha:
+  enabled: true
+  timeout-seconds: 60
+  attempts: 3
+# 0 errors, 1 + warnings, 2 + info
+debug-level: 1
+worker-threads: 2

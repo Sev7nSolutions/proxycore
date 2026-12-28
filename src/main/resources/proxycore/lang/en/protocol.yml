@@ -1,0 +1,12 @@
+# MineVelocity by sev7ndev — version block
+# Give versions by name ("1.20.4"), protocol number (765) or "latest"/"oldest".
+
+enabled: true
+min-version: "1.20"
+max-version: "latest"
+blocked-versions: []
+
+# Text in the server list for an unsupported version. {min} {maxver}
+ping-version-text: "<red>Requires {min} - {maxver}"
+
+kick-message: "<gradient:#ff5f6d:#ffc371><bold>UNSUPPORTED VERSION</bold></gradient><newline><newline><gray>Your version: <red>{version}</red><newline><gray>Join the server using version <green>{min}</green> <gray>- <green>{max}"

@@ -1,0 +1,19 @@
+# MineVelocity by sev7ndev — kary
+# Czas: 30s, 15m, 2h, 7d, 2w, 1mo, 1y lub połączenia, np. 1d12h. Bez czasu = na zawsze.
+
+default-reason: "Złamanie regulaminu"
+# true = ogłaszaj kary wszystkim graczom, false = tylko osobom z uprawnieniem poniżej
+broadcast: false
+notify-permission: "proxycore.punish.notify"
+# Komendy zablokowane dla wyciszonych graczy
+mute-blocked-commands:
+  - msg
+  - tell
+  - w
+  - whisper
+  - m
+  - pm
+  - r
+  - reply
+  - me
+  - say

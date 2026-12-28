@@ -1,0 +1,61 @@
+# MineVelocity by sev7ndev — antybot
+# Tryby: OFF (wyłączone), ATTACK (tylko podczas ataku), ALWAYS (zawsze)
+
+enabled: true
+
+attack-mode:
+  # Tyle nowych połączeń w ciągu sekundy włącza tryb ataku
+  joins-per-second: 15
+  # Jak długo trwa tryb ataku od ostatniego przekroczenia progu
+  duration-seconds: 60
+
+connections:
+  # Maksymalnie tyle prób wejścia z jednego IP na minutę (0 = bez limitu)
+  per-ip-per-minute: 6
+  # Maksymalnie tylu graczy online z jednego IP (0 = bez limitu)
+  max-online-per-ip: 3
+  # Na ile sekund blokować IP po przekroczeniu limitu
+  block-seconds: 300
+
+# Wymagaj odświeżenia listy serwerów przed wejściem (boty łączą się bez tego)
+ping-check:
+  mode: ATTACK
+  valid-seconds: 120
+
+names:
+  # Wyrażenia regularne — nick pasujący do któregokolwiek zostaje odrzucony
+  blocked-patterns:
+    - "(?i)^(mcstorm|mcdown|bot|bots|botter|crasher|crash)[_0-9]*$"
+    - "(?i)^.*(_bot|bot_)\\d{2,}$"
+    - "^[a-zA-Z]{1,3}\\d{6,}$"
+
+vpn:
+  enabled: false
+  mode: ATTACK
+  # PROXYCHECK (proxycheck.io, darmowo 1000 zapytań/dzień, z kluczem więcej) albo IPAPI (ip-api.com, bez klucza)
+  provider: PROXYCHECK
+  api-key: ""
+  # Blokuj też adresy serwerowni (VPS-y, hostingi)
+  block-hosting: true
+  cache-hours: 24
+
+# Weryfikacja w limbo (w pustce), zanim gracz dostanie /register albo /login
+captcha:
+  mode: ALWAYS
+  # AUTO — gracz czeka kilka sekund w pustce (odliczanie + ping na pasku), sprawdzamy klienta
+  # CODE — gracz przepisuje 4-cyfrowy kod komendą /kod
+  type: AUTO
+  auto-seconds: 5
+  # Wymagaj, żeby klient wysłał swoją markę (vanilla, lunar, fabric…) — proste boty tego nie robią
+  require-brand: true
+  # Wymagaj odpowiedzi na keep-alive (znany ping)
+  require-ping: true
+  # Gracze premium są uwierzytelnieni przez Mojang — można ich pominąć
+  skip-premium: true
+  timeout-seconds: 45
+  attempts: 3
+  # Po poprawnym kodzie IP jest zaufane przez tyle godzin
+  remember-hours: 168
+
+# Adresy, których antybot nie sprawdza (np. "127.0.0.1")
+whitelist-ips: []

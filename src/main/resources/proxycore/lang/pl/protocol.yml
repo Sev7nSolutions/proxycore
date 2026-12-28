@@ -1,0 +1,12 @@
+# MineVelocity by sev7ndev — blokada wersji
+# Wersje podajesz nazwą ("1.20.4"), numerem protokołu (765) albo "latest"/"oldest".
+
+enabled: true
+min-version: "1.20"
+max-version: "latest"
+blocked-versions: []
+
+# Tekst w liście serwerów dla nieobsługiwanej wersji. {min} {maxver}
+ping-version-text: "<red>Wymagana {min} - {maxver}"
+
+kick-message: "<gradient:#ff5f6d:#ffc371><bold>NIEOBSŁUGIWANA WERSJA</bold></gradient><newline><newline><gray>Twoja wersja: <red>{version}</red><newline><gray>Wejdź na serwer używając wersji <green>{min}</green> <gray>- <green>{max}"

@@ -1,0 +1,62 @@
+# MineVelocity by sev7ndev — premium / non-premium login
+
+# Server where players log in and wait in queues (the built-in limbo).
+limbo-server: "limbo"
+
+# Allowed nicknames.
+name-regex: "^[a-zA-Z0-9_]{3,16}$"
+
+premium:
+  # AUTO         — premium detected through the API, everyone else logs in with a password
+  # OFFLINE_ONLY — everyone logs in with a password
+  # ONLINE_ONLY  — premium accounts only
+  mode: AUTO
+  # Detect new accounts as premium automatically (false = premium only after /premium).
+  auto-detect: true
+  # Mojang API providers — asked in this order (if one is down, the next one is asked).
+  # MOJANG, MINECRAFT_SERVICES, MINETOOLS, ASHCON, PLAYERDB, CUSTOM
+  providers:
+    - MOJANG
+    - MINETOOLS
+    - ASHCON
+  # For the CUSTOM provider: 200 = premium, 204/404 = no account. {name} = nickname.
+  custom-url: "https://api.example.com/profile/{name}"
+  timeout-ms: 3000
+  cache-minutes: 30
+  # What to do when no API answers: OFFLINE (let in as non-premium) / DENY (reject)
+  on-api-error: OFFLINE
+  # UUIDs of premium players: ONLINE (original from Mojang) / OFFLINE (same as non-premium)
+  uuid-mode: ONLINE
+
+login:
+  timeout-seconds: 60
+  max-attempts: 3
+  reminder-interval-seconds: 10
+  bossbar: true
+  # After a correct password: this many ms of "antibot check", then the ✔ tick (0 = instantly)
+  confirm-delay-ms: 1000
+
+register:
+  min-length: 5
+  max-length: 32
+  max-accounts-per-ip: 3
+  blocked-passwords:
+    - "password"
+    - "password123"
+    - "12345"
+    - "123456"
+    - "qwerty"
+    - "minecraft"
+    - "letmein"
+
+# Rejoin from the same IP within X minutes without typing the password.
+session:
+  enabled: true
+  minutes: 30
+
+# Commands available before logging in.
+allowed-commands:
+  - login
+  - l
+  - register
+  - reg

@@ -1,0 +1,34 @@
+# MineVelocity by sev7ndev — MOTD (MiniMessage: https://docs.advntr.dev/minimessage/format)
+# Placeholders: {online} {max} {version} {min} {maxver}
+
+enabled: true
+# RANDOM — a random one, CYCLE — one after another
+mode: RANDOM
+motds:
+  - line1: "<gradient:#7CFF6B:#2ECC71><bold>YOURSERVER.NET</bold></gradient> <dark_gray>»</dark_gray> <gray>{min}-{maxver}"
+    line2: "<white>✦ <gradient:#ffd86b:#ff9f43>The new season is live!</gradient> <white>✦"
+  - line1: "<gradient:#7CFF6B:#2ECC71><bold>YOURSERVER.NET</bold></gradient> <dark_gray>»</dark_gray> <gray>{min}-{maxver}"
+    line2: "<gray>Players online: <green>{online}</green> <dark_gray>|</dark_gray> <aqua>discord.gg/yourserver"
+
+players:
+  # FIXED — the "max" value, ONLINE_PLUS_ONE — online+1, REAL — from velocity.toml
+  max-mode: FIXED
+  max: 1337
+  # Added to the online player count (0 = the real number)
+  online-offset: 0
+
+version:
+  # Text shown instead of the version name (empty = default). always-show: true shows it every time.
+  text: ""
+  always-show: false
+
+hover:
+  enabled: true
+  lines:
+    - "<gradient:#7CFF6B:#2ECC71><bold>YOURSERVER.NET</bold></gradient>"
+    - ""
+    - "<gray>Online: <green>{online}</green><gray>/<green>{max}"
+    - "<gray>Versions: <white>{min} - {maxver}"
+
+# 64x64 PNG file in the plugin folder
+favicon: "server-icon.png"

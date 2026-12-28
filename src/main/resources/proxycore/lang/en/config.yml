@@ -1,0 +1,52 @@
+# MineVelocity by sev7ndev — edit this file by hand or in the web panel.
+
+# Web panel (changes in this section need a proxy restart).
+# The password is generated on first start and printed in the console.
+# New password: type  minevelocity resetpassword  in the console
+panel:
+  enabled: true
+  host: "0.0.0.0"
+  port: 8443
+  path: "/proxy"
+  session-hours: 12
+  # Address shown in the console (e.g. "https://51.38.10.20:8443/proxy"). Empty = detect automatically.
+  public-url: ""
+  # true = a new password on every proxy start (printed in the console), false = fixed password
+  new-password-every-start: true
+  password-hash: ""
+  https:
+    enabled: true
+    # Generates a self-signed certificate (Java keytool) if the file does not exist.
+    auto-generate: true
+    keystore: "panel-keystore.p12"
+    keystore-password: ""
+
+# Servers added in the panel (registered in Velocity on the fly, no velocity.toml needed).
+# name: "host:port"
+servers: {}
+
+maintenance:
+  enabled: false
+  motd:
+    line1: "<gradient:#ff5f6d:#ffc371><bold>⚒ UNDER MAINTENANCE ⚒</bold></gradient>"
+    line2: "<gray>We'll be back soon — check our <#5865F2>discord</#5865F2>!"
+  version-text: "<red>⚠ Maintenance"
+  kick-message: "<gradient:#ff5f6d:#ffc371><bold>UNDER MAINTENANCE</bold></gradient><newline><newline><gray>The server is temporarily unavailable.<newline><gray>Please try again in a few minutes."
+  bypass-permission: "proxycore.maintenance.bypass"
+  allowed-players: []
+  # Scheduled maintenance (set in the panel). start/end = time in milliseconds (0 = none).
+  schedule:
+    start: 0
+    end: 0
+    reason: ""
+    # Chat announcements this many minutes before the start (plus the last seconds)
+    announce-minutes: [60, 30, 15, 10, 5, 3, 2, 1]
+    # Countdown boss bar during the last minutes
+    bossbar-minutes: 10
+
+# Files from the texts/ folder sent in chat after logging in.
+after-login:
+  enabled: true
+  delay-ms: 750
+  files:
+    - "welcome.txt"

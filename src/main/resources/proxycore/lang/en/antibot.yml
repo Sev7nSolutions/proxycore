@@ -1,0 +1,61 @@
+# MineVelocity by sev7ndev — antibot
+# Modes: OFF (disabled), ATTACK (only during an attack), ALWAYS (always)
+
+enabled: true
+
+attack-mode:
+  # This many new connections in one second turn attack mode on
+  joins-per-second: 15
+  # How long attack mode lasts after the threshold was last exceeded
+  duration-seconds: 60
+
+connections:
+  # At most this many join attempts from one IP per minute (0 = no limit)
+  per-ip-per-minute: 6
+  # At most this many players online from one IP (0 = no limit)
+  max-online-per-ip: 3
+  # How many seconds to block an IP after it goes over a limit
+  block-seconds: 300
+
+# Require refreshing the server list before joining (bots connect without it)
+ping-check:
+  mode: ATTACK
+  valid-seconds: 120
+
+names:
+  # Regular expressions — a nickname matching any of them is rejected
+  blocked-patterns:
+    - "(?i)^(mcstorm|mcdown|bot|bots|botter|crasher|crash)[_0-9]*$"
+    - "(?i)^.*(_bot|bot_)\\d{2,}$"
+    - "^[a-zA-Z]{1,3}\\d{6,}$"
+
+vpn:
+  enabled: false
+  mode: ATTACK
+  # PROXYCHECK (proxycheck.io, 1000 free queries/day, more with a key) or IPAPI (ip-api.com, no key)
+  provider: PROXYCHECK
+  api-key: ""
+  # Also block data-center addresses (VPS, hosting)
+  block-hosting: true
+  cache-hours: 24
+
+# Check in limbo (in the void) before the player gets /register or /login
+captcha:
+  mode: ALWAYS
+  # AUTO — the player waits a few seconds in the void (countdown + ping on the bar), we check the client
+  # CODE — the player types a 4-digit code with /captcha
+  type: AUTO
+  auto-seconds: 5
+  # Require the client to send its brand (vanilla, lunar, fabric…) — simple bots don't
+  require-brand: true
+  # Require answers to keep-alive (a known ping)
+  require-ping: true
+  # Premium players are authenticated by Mojang — they can be skipped
+  skip-premium: true
+  timeout-seconds: 45
+  attempts: 3
+  # After a correct code the IP is trusted for this many hours
+  remember-hours: 168
+
+# Addresses the antibot does not check (e.g. "127.0.0.1")
+whitelist-ips: []

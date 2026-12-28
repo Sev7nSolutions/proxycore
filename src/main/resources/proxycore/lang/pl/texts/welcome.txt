@@ -1,0 +1,16 @@
+# Linie zaczynające się od # są pomijane. Format: MiniMessage.
+# Placeholdery: {player} {online} {date} {prefix}
+# {head:0} … {head:7} — kolejne rzędy twarzy 8x8 ze skina gracza (pixel art).
+# {pad} — dopełnia linię spacjami tak, żeby wszystko po nim stało w jednej kolumnie
+#         (szerokość liczona w pikselach czcionki Minecrafta). Dzięki temu głowa jest równo po prawej.
+
+<dark_gray><strikethrough>                                                              </strikethrough>
+  <gradient:#7CFF6B:#2ECC71><bold>TWÓJSERWER.PL</bold></gradient>{pad}{head:0}
+  <gray>Witaj, <white>{player}</white>!{pad}{head:1}
+{pad}{head:2}
+  <gray>▪ Graczy online: <green>{online}</green>{pad}{head:3}
+  <gray>▪ Discord: <aqua><click:open_url:'https://discord.gg/twojserwer'>discord.gg/twojserwer</click></aqua>{pad}{head:4}
+  <gray>▪ Wybierz tryb u NPC w lobby{pad}{head:5}
+{pad}{head:6}
+{pad}{head:7}
+<dark_gray><strikethrough>                                                              </strikethrough>

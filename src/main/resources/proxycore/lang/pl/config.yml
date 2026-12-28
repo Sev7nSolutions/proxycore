@@ -1,0 +1,52 @@
+# MineVelocity by sev7ndev — ten plik możesz edytować ręcznie lub w panelu WWW.
+
+# Panel WWW (zmiany w tej sekcji wymagają restartu proxy).
+# Hasło generuje się przy pierwszym uruchomieniu i jest wypisywane w konsoli.
+# Nowe hasło: w konsoli wpisz  minevelocity resetpassword
+panel:
+  enabled: true
+  host: "0.0.0.0"
+  port: 8443
+  path: "/proxy"
+  session-hours: 12
+  # Adres wyświetlany w konsoli (np. "https://51.38.10.20:8443/proxy"). Puste = wykryj automatycznie.
+  public-url: ""
+  # true = przy każdym starcie proxy nowe hasło (wypisywane w konsoli), false = hasło stałe
+  new-password-every-start: true
+  password-hash: ""
+  https:
+    enabled: true
+    # Generuje samopodpisany certyfikat (keytool z Javy), jeśli plik nie istnieje.
+    auto-generate: true
+    keystore: "panel-keystore.p12"
+    keystore-password: ""
+
+# Serwery dodane przez panel (rejestrowane w Velocity w locie, bez velocity.toml).
+# nazwa: "host:port"
+servers: {}
+
+maintenance:
+  enabled: false
+  motd:
+    line1: "<gradient:#ff5f6d:#ffc371><bold>⚒ PRZERWA TECHNICZNA ⚒</bold></gradient>"
+    line2: "<gray>Wracamy niebawem — zajrzyj na nasz <#5865F2>discord</#5865F2>!"
+  version-text: "<red>⚠ Przerwa techniczna"
+  kick-message: "<gradient:#ff5f6d:#ffc371><bold>PRZERWA TECHNICZNA</bold></gradient><newline><newline><gray>Serwer jest chwilowo niedostępny.<newline><gray>Spróbuj ponownie za kilka minut."
+  bypass-permission: "proxycore.maintenance.bypass"
+  allowed-players: []
+  # Planowana przerwa (ustawiana w panelu). start/end = czas w milisekundach (0 = brak).
+  schedule:
+    start: 0
+    end: 0
+    reason: ""
+    # Ogłoszenia na czacie tyle minut przed startem (plus ostatnie sekundy)
+    announce-minutes: [60, 30, 15, 10, 5, 3, 2, 1]
+    # Bossbar z odliczaniem przez tyle ostatnich minut
+    bossbar-minutes: 10
+
+# Pliki z folderu texts/ wysyłane na czacie po zalogowaniu.
+after-login:
+  enabled: true
+  delay-ms: 750
+  files:
+    - "welcome.txt"

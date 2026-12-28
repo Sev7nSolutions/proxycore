@@ -1,0 +1,34 @@
+# MineVelocity by sev7ndev — tryby i kolejki
+
+settings:
+  # Tryb, do którego trafia gracz po zalogowaniu
+  default-category: lobby
+  # Co ile ms kolejka wpuszcza graczy
+  interval-ms: 1000
+  # Ilu graczy na tick może zostać wysłanych z jednej kolejki
+  send-per-tick: 3
+  # Co ile ms sprawdzać, czy serwery żyją
+  status-check-ms: 3000
+  # true = zawsze przez kolejkę (nawet gdy jest pusta)
+  always-queue: false
+  # Po wyrzuceniu z serwera: wróć na limbo i stań w kolejce (fallback)
+  return-to-limbo-on-kick: true
+  no-servers-message-seconds: 5
+  # Priorytety: proxycore.queue.priority.<liczba> (wyższa = wcześniej), proxycore.queue.bypass = od razu
+  priority-permission-prefix: "proxycore.queue.priority."
+  priority-levels: [100, 50, 25, 10, 5, 1]
+
+# Strategie: LEAST_PLAYERS, MOST_PLAYERS, RANDOM, FIRST_AVAILABLE
+categories:
+  lobby:
+    display-name: "<gradient:#7CFF6B:#2ECC71>LOBBY</gradient>"
+    enabled: true
+    strategy: LEAST_PLAYERS
+    permission: ""
+    fallback: ""
+    aliases:
+      - lobby
+      - hub
+    nodes:
+      lobby1:
+        max-players: 150

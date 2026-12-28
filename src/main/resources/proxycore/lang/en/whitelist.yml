@@ -1,0 +1,8 @@
+# MineVelocity by sev7ndev — whitelist
+
+enabled: false
+# Kick players who are not on the list when the whitelist is turned on / reloaded
+kick-unlisted-on-enable: true
+bypass-permission: "proxycore.whitelist.bypass"
+kick-message: "<gradient:#ff5f6d:#ffc371><bold>WHITELIST</bold></gradient><newline><newline><gray>You are not on the player list, <white>{player}</white>.<newline><gray>Ask the staff on our Discord."
+players: []
